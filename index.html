@@ -270,6 +270,16 @@ body[data-step=home] .dock{display:none}
  .dock .hide-s{display:none}
  :root{--fs:24px}
 }
+/* mic permission dialog */
+#permdlg{border:0;border-radius:20px;padding:0;max-width:min(440px,92vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0006}
+#permdlg::backdrop{background:#000a}
+#permdlg .pd{padding:24px 22px 20px;display:grid;gap:12px}
+#permdlg .ic{width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:28px}
+#permdlg h3{font-size:22px;margin:0}
+#permdlg p{margin:0;font-size:15px;line-height:1.55}
+#permdlg ol{margin:0;padding-left:20px;font-size:15px;line-height:1.6}
+#permdlg .row{justify-content:flex-end;margin-top:6px}
+#permdlg .btn{min-height:48px}
 /* mobile */
 .show-s{display:none}
 button,.btn,select{touch-action:manipulation}
@@ -438,6 +448,8 @@ footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
     <div class="keys hide-s"><span><kbd>Space</kbd> 시작 · 멈춤</span><span><kbd>Enter</kbd> 다음 · 건너뛰기</span><span><kbd>←</kbd><kbd>→</kbd> 구절 이동</span><span><kbd>Esc</kbd> 처음으로</span></div>
   </aside>
 </div>
+
+<dialog id="permdlg" aria-labelledby="pdh"><div class="pd"><div class="ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h3 id="pdh"></h3><div id="pdb"></div><div class="row" id="pdr"></div></div></dialog>
 
 <footer>
   <button class="btn" id="prev">← 이전</button>
@@ -852,9 +864,40 @@ function yinFrame(x,sr){
   return 0;
 }
 function msg(t,err){$$('[data-msg]').forEach(m=>{m.textContent=t;m.classList.toggle('err',!!err)})}
+/* ---- 마이크 권한 안내 ---- */
+const UA=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),isAnd=/Android/.test(UA);
+const inApp=/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|wv\)/.test(UA);
+function dlg(title,body,btns){return new Promise(res=>{const d=$('#permdlg');$('#pdh').textContent=title;$('#pdb').innerHTML=body;
+  $('#pdr').innerHTML=btns.map((b,i)=>`<button class="btn ${b[2]?'main':''}" data-i="${i}">${b[0]}</button>`).join('');
+  $('#pdr').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=btns[+b.dataset.i][1];d.close();res(v)};
+  d.oncancel=()=>res(null);if(!d.open)d.showModal()})}
+function fixSteps(){
+  if(isIOS)return `<ol><li>주소창의 <b>aA</b>(또는 왼쪽 아이콘)를 누르기</li><li><b>웹 사이트 설정</b> › <b>마이크</b> › <b>허용</b></li><li>안 보이면 iPhone <b>설정</b> › <b>앱</b> › <b>Safari</b> › <b>마이크</b> › 허용</li><li>돌아와서 <b>다시 시도</b></li></ol>`;
+  if(isAnd)return `<ol><li>주소창 왼쪽 <b>자물쇠·설정 아이콘</b> 누르기</li><li><b>권한</b> › <b>마이크</b> › <b>허용</b></li><li>돌아와서 <b>다시 시도</b></li></ol>`;
+  return `<ol><li>창 주소 왼쪽 <b>아이콘</b>(자물쇠·조절 모양) 누르기</li><li><b>마이크</b>를 <b>허용</b>으로 바꾸기</li><li>그래도 안 되면 Mac <b>시스템 설정</b> › <b>개인정보 보호 및 보안</b> › <b>마이크</b>에서 Google Chrome 켜기</li><li>돌아와서 <b>다시 시도</b></li></ol>`;
+}
+async function micState(){try{return (await navigator.permissions.query({name:'microphone'})).state}catch(e){return 'unknown'}}
+async function askMic(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    const url=location.protocol.startsWith('http')?location.href.split('#')[0]:'https://dwookmike-droid.github.io/voice-practice/';
+    const r=await dlg('이 화면에서는 마이크를 쓸 수 없습니다',
+      inApp?'<p>카카오톡·인스타그램 같은 앱 안 브라우저는 마이크를 막습니다. 오른쪽 위 메뉴에서 <b>Safari(또는 Chrome)로 열기</b>를 누르세요.</p>'
+           :location.protocol=='https:'||location.protocol=='file:'?'<p>이 브라우저는 마이크를 지원하지 않습니다. Safari나 Chrome 최신 버전으로 여세요.</p>':'<p>마이크는 https 주소에서만 켜집니다. 아래 주소로 여세요.</p>',
+      [['주소 복사','copy'],['닫기',null,1]]);
+    if(r=='copy')try{await navigator.clipboard.writeText(url);msg('주소를 복사했습니다: '+url)}catch(e){msg(url)}
+    return false}
+  const st=await micState();
+  if(st=='granted')return true;
+  if(st=='denied')return (await dlg('마이크가 차단되어 있습니다','<p>예전에 마이크를 거부해서 브라우저가 다시 묻지 않습니다. 아래 순서로 허용해 주세요.</p>'+fixSteps(),[['닫기',null],['다시 시도','retry',1]]))=='retry';
+  return (await dlg('마이크를 켭니다','<p>음높이 바늘과 녹음에 마이크가 필요합니다. 다음에 뜨는 창에서 <b>허용</b>을 눌러 주세요.</p><p class="msg">소리는 이 기기 안에서만 분석되고, 어디로도 보내지 않습니다.</p>',[['나중에',null],['허용 창 띄우기','go',1]]))=='go';
+}
 async function micOn(){
   if(mic)return mic;
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('이 화면에서는 마이크를 쓸 수 없습니다. Dock의 발성훈련 앱으로 여세요.',1);return null}
+  if(micBusy)return null;micBusy=true;
+  try{if(!await askMic())return null;return await micOpen()}finally{micBusy=false}
+}
+let micBusy=false;
+async function micOpen(){
   try{
     ac=ac||new AC();ac.resume();
     const dev=devPick;const ao={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
@@ -868,7 +911,13 @@ async function micOn(){
     try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
     await new Promise(r=>setTimeout(r,1000));
     return mic;
-  }catch(e){msg('마이크 권한이 막혔습니다. 창 주소 왼쪽 아이콘에서 마이크를 허용하세요.',1);return null}
+  }catch(e){
+    if(e.name=='NotAllowedError'||e.name=='SecurityError'){msg('마이크 권한이 막혔습니다.',1);
+      if((await dlg('마이크를 허용하지 않았습니다','<p>허용해야 음높이와 녹음이 됩니다. 아래 순서로 허용한 뒤 다시 시도하세요.</p>'+fixSteps(),[['닫기',null],['다시 시도','retry',1]]))=='retry'){micBusy=false;return micOn()}}
+    else if(e.name=='NotFoundError'||e.name=='OverconstrainedError')await dlg('마이크를 찾지 못했습니다','<p>연결된 마이크가 없거나, 고른 장치가 빠졌습니다. 마이크를 연결하고 입력 장치를 다시 고르세요.</p>',[['확인',null,1]]);
+    else if(e.name=='NotReadableError'||e.name=='AbortError')await dlg('마이크를 열 수 없습니다','<p>통화·녹음 앱이나 다른 탭이 마이크를 쓰고 있을 수 있습니다. 그 앱을 닫고 다시 시도하세요.</p>',[['확인',null,1]]);
+    else msg('마이크를 켜지 못했습니다: '+e.name,1);
+    return null}
 }
 function micOff(){
   if(recOn)stopRec(true);if(!mic)return;flow=false;
@@ -1299,6 +1348,7 @@ $('#file').addEventListener('change',async e=>{
 /* ================= keyboard ================= */
 document.addEventListener('keydown',e=>{
   if(!e.target.closest)return;
+  if(document.getElementById('permdlg').open)return;
   if(e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
   const id=document.body.dataset.step,k=e.key;
   if(id=='home'){if(k==' '||k=='Enter'){if(e.target.closest('.tile,.rq button'))return;e.preventDefault();startToday()}else if(k=='m'||k=='M')mic?micOff():micOn();return}
