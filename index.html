@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#15171c">
+<title>아나운서 발성훈련</title>
+<meta name="claude:search" content="30일 동안 매일 하는 아나운서 발성 수업 앱. 시작을 누르면 몸 풀기, 음 잡기, 성대 근육 훈련이 목소리로 통과하며 자동으로 넘어가고, 원고는 프롬프터처럼 흐르며 스페이스로 조작한다. 기타 튜너처럼 음높이 바늘이 늘 보이고, 낭독 녹음은 점수와 개선점으로 분석되어 날마다 쌓인다. 보컬 트레이닝, 텔레프롬프터, 피치 분석기와 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121317);--paper:light-dark(#ffffff,#1a1c21);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#5d6270,#9aa0ad);
+--line:light-dark(#e3e4e8,#2c2f37);--head:#15171c;--soft:light-dark(#f3f4f6,#1f2228);--band:light-dark(#eef3ff,#1d2538);
+--hl:light-dark(#ffe94d,#6b5d00);--red:light-dark(#d6283b,#ff6b78);--blue:light-dark(#2457c5,#7ea6ff);--fs:30px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0;font-weight:900}
+h3{margin:0 0 4px;font-size:17px}
+.pen{font-family:"Nanum Pen Script",cursive}
+.sub{color:var(--mute);margin:4px 0 18px}
+.lab{font-size:14px;font-weight:700;margin:0 0 8px}
+kbd{font:600 12px/1 "Noto Sans KR",sans-serif;border:1.5px solid currentColor;border-radius:5px;padding:2px 5px;opacity:.75}
+.devwrap{display:grid;gap:4px;font-size:12px;color:var(--mut,#666)}.devsel{width:100%;min-height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:inherit;font:inherit;font-size:13px;padding:4px 8px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:700;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn.main{background:var(--red);color:#fff;box-shadow:none}
+.btn.on,.btn[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:none}
+.btn.rec{background:var(--red);color:#fff;box-shadow:none}
+.btn.big{min-height:64px;font-size:20px;padding:12px 28px;border-radius:16px}
+.btn:disabled{opacity:.4;cursor:default}
+.seg2{display:inline-flex;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden}
+.seg2 button{border:0;background:transparent;min-height:44px;padding:0 12px;font-weight:700}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* header */
+header{background:var(--head);color:#fff;padding:10px max(3vw,16px) 0}
+.ht{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.ht b{font-size:19px;font-weight:900}
+.ht .pen{color:#ffe94d;font-size:21px}
+#daybtn{margin-left:auto;border:0;background:#2a2d35;color:#fff;border-radius:10px;min-height:40px;padding:4px 14px;font-weight:700}
+#daybtn span{color:#ffe94d}
+.steps{display:flex;gap:4px;overflow-x:auto;margin-top:8px}
+.steps button{flex:none;border:0;background:transparent;color:#aeb3bf;padding:9px 14px;min-height:44px;border-radius:10px 10px 0 0;font-weight:700;display:flex;align-items:center;gap:8px}
+.steps button i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #5b606c;font-size:13px}
+.steps button.done i{background:#ffe94d;border-color:#ffe94d;color:#15171c}
+.steps button[aria-current=step]{background:var(--bg);color:var(--ink)}
+.steps button[aria-current=step]:not(.done) i{border-color:var(--red);color:var(--red)}
+
+/* layout */
+.app{display:grid;grid-template-columns:minmax(0,1fr) 290px;min-height:0}
+.stage{min-height:0;overflow:auto;padding:22px max(3vw,16px);position:relative}
+.stage>section{max-width:1100px;margin:0 auto}
+body[data-step=read] .stage{overflow:hidden;padding-bottom:0}
+body[data-step=read] #s-read{height:100%;display:flex;flex-direction:column;max-width:none}
+body[data-step=tune] .app,body[data-step=plan] .app{grid-template-columns:minmax(0,1fr)}
+body[data-step=tune] .dock,body[data-step=plan] .dock{display:none}
+
+/* dock */
+.dock{border-left:1px solid var(--line);background:var(--soft);padding:14px;display:grid;gap:10px;align-content:start;overflow:auto}
+.dg svg,.gauge svg{display:block;width:100%;height:auto}
+.dread{text-align:center;margin-top:-6px}
+.dread b{display:block;font-size:42px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.dread span{font-size:14px;color:var(--mute)}
+.in b{color:var(--blue)}.off b{color:var(--red)}
+.lvl{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.lvl i{display:block;height:100%;width:0;background:var(--ink)}
+.endhz{border-radius:12px;background:var(--paper);padding:8px 12px;font-size:14px;color:var(--mute)}
+.endhz b{font-size:22px;display:block;color:var(--ink);font-variant-numeric:tabular-nums}
+.endhz.good b{color:var(--blue)}.endhz.warn b{color:var(--red)}
+.cvbox{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:4px}
+canvas{display:block;width:100%}
+#mini{height:80px}
+.msg{margin:0;font-size:13px;color:var(--mute)}
+.msg.err{color:var(--red);font-weight:700}
+.keys{font-size:13px;color:var(--mute);display:grid;gap:4px}
+
+footer{display:flex;align-items:center;gap:12px;padding:10px max(3vw,16px);border-top:1px solid var(--line);background:var(--bg)}
+footer .where{flex:1;text-align:center;color:var(--mute);font-size:14px}
+
+/* exercise steps */
+.exw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start}
+.excur{background:var(--soft);border-radius:18px;padding:22px;display:grid;gap:10px}
+.excur .nm{font-size:clamp(26px,3vw,34px);font-weight:900;line-height:1.15}
+.excur .how{font-size:18px}
+.excur .tip{color:var(--red);font-size:23px;line-height:1.2}
+.pbar{height:22px;border-radius:11px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--blue);border-radius:11px;transition:width .1s}
+.pnum{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:18px}
+.pnum span{color:var(--mute);font-weight:500;font-size:15px}
+.excur.pass{background:var(--band)}
+.excur.pass .pbar i{background:var(--red)}
+.ladder{display:flex;gap:6px;flex-wrap:wrap}
+.ladder span{border-radius:10px;padding:6px 12px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700}
+.ladder span.now{background:var(--blue);color:#fff;box-shadow:none}
+.ladder span.ok{color:var(--mute);text-decoration:line-through}
+.exlist{display:grid;gap:6px}
+.exi{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.exi i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px}
+.exi.ok i{background:var(--red);border-color:var(--red);color:#fff}
+.exi.now{box-shadow:inset 0 0 0 2px var(--blue)}
+.exi span{font-size:13px;color:var(--mute);display:block}
+.startbox{display:grid;gap:12px;justify-items:start;margin:4px 0 22px}
+.goal{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:0 0 18px}
+.goal b{display:block;font-size:17px}
+.goal span{color:var(--mute);font-size:15px}
+
+/* tuner */
+.tuner{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px;align-items:start}
+.gauge{max-width:540px;margin:0 auto}
+.read{text-align:center;margin-top:-8px}
+.read b{display:block;font-size:clamp(48px,7vw,72px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.read span{color:var(--mute)}
+#wave{height:90px}#trail{height:170px}
+.tones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tones button{border:0;border-radius:12px;min-height:54px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);text-align:left;padding:6px 12px;font-weight:700;line-height:1.2}
+.tones button span{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.tones button[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:none}
+.tones button[aria-pressed=true] span{color:#dfe7ff}
+
+/* read / prompter */
+.thead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.thead .pen{color:var(--blue);font-size:24px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute);margin:6px 0 8px}
+.meta b{color:var(--red);margin-right:4px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.clock{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;margin-left:auto}
+.clock small{font-size:15px;color:var(--mute);font-weight:500}
+.bar{display:flex;gap:3px;height:6px;margin-top:8px}
+.bar div{background:var(--line);border-radius:3px;position:relative;overflow:hidden}
+.bar div i{position:absolute;inset:0;width:0;background:var(--red)}
+.pwrap{position:relative;flex:1;min-height:0;margin-top:4px}
+.prompter{position:absolute;inset:0;overflow:auto;container-type:inline-size;overscroll-behavior:contain}
+.guide{position:absolute;left:0;right:0;top:33%;border-top:2px dashed light-dark(#f2b8bf,#6b2a32);pointer-events:none;z-index:2}
+.guide::before{content:"▶";position:absolute;left:-2px;top:-14px;color:var(--red);font-size:18px}
+.pad{height:30%}.pad.end{height:auto;padding:24px 0 55vh 20px}
+.seg{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,240px);gap:14px;padding:14px 8px 14px 20px;border-radius:12px;transition:background .25s,opacity .25s;cursor:pointer}
+.seg .t{font-size:13px;color:var(--mute);text-align:center}
+.seg .t i{display:grid;place-items:center;width:30px;height:30px;margin:4px auto 0;border:1.5px solid var(--red);border-radius:50%;color:var(--red);font-style:normal;font-family:"Nanum Pen Script",cursive;font-size:20px}
+.seg .x{font-size:var(--fs);line-height:2;word-break:keep-all}
+.seg .n{font-family:"Nanum Pen Script",cursive;font-size:21px;line-height:1.2;color:var(--red);display:grid;gap:8px;align-content:start}
+.seg .n p{margin:0}
+.nonotes .seg{grid-template-columns:52px minmax(0,1fr)}.nonotes .seg .n{display:none}
+.live .seg{opacity:.33}.live .seg.cur{opacity:1}
+.seg.cur{background:var(--band)}
+.seg.cur .t i{background:var(--red);color:#fff}
+@container (max-width:720px){.seg{grid-template-columns:40px minmax(0,1fr)}.seg .n{grid-column:2}}
+.sp,.br,.up,.dn{color:var(--blue);font-weight:700}
+.sp,.br{margin:0 .25em}
+.bk{font-family:"Nanum Pen Script",cursive;color:var(--blue);background:light-dark(#e6eeff,#25335a);border-radius:4px;padding:0 6px;font-size:.8em;vertical-align:.1em;white-space:nowrap}
+.em{background:linear-gradient(transparent 18%,var(--hl) 18%,var(--hl) 88%,transparent 88%);color:var(--red);font-weight:700;padding:0 2px}
+.ul{text-decoration:underline 2.5px var(--red);text-underline-offset:6px}
+.lg{text-decoration:underline dotted 2.5px var(--blue);text-underline-offset:6px}
+.lg::after{content:":";color:var(--blue);font-weight:900;margin:0 1px}
+.endbox .pen{font-size:28px;color:var(--blue)}
+.note{font-size:14px;color:var(--mute);margin:0}
+
+/* result */
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:24px;align-items:start}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.score b{font-size:72px;line-height:1;font-weight:900;color:var(--blue)}
+.score b.low{color:var(--red)}
+.score span{color:var(--mute)}
+#cv{height:260px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.st{background:var(--soft);border-radius:12px;padding:10px 14px}
+.st b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.st span{font-size:13px;color:var(--mute)}
+.st.good b{color:var(--blue)}.st.warn b{color:var(--red)}
+.fb{display:grid;gap:10px}
+.fb div{border-radius:12px;padding:12px 14px;background:var(--soft)}
+.fb .bad{box-shadow:inset 4px 0 0 var(--red)}
+.fb .good{box-shadow:inset 4px 0 0 var(--blue)}
+.fb .tom{background:var(--head);color:#fff}
+.fb b{display:block;margin-bottom:2px}
+.fb p{margin:0;font-size:15px}
+.cmp{font-size:15px;color:var(--mute)}
+audio{width:100%;margin-top:10px}
+details{margin-top:22px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.takes{display:grid;gap:6px;max-height:320px;overflow:auto}
+.take{border:0;text-align:left;background:var(--soft);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.take span{color:var(--mute)}
+.fileup input{position:absolute;width:1px;height:1px;opacity:0}
+
+/* home board */
+body[data-step=home] .app{grid-template-columns:minmax(0,1fr)}
+body[data-step=home] .dock{display:none}
+.hm{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--soft);border-radius:18px;padding:18px 20px}
+.pos{background:var(--head);color:#fff}
+.pos .k{color:#aeb3bf;font-size:14px;font-weight:700}
+.pos .d{font-size:clamp(40px,5vw,56px);font-weight:900;line-height:1}
+.pos .d span{font-size:20px;color:#ffe94d;margin-left:10px}
+.pos .t{font-size:20px;font-weight:700;margin:6px 0 2px}
+.pos .g{color:#cfd3dc;font-size:15px}
+.pos .btn.main{margin-top:14px}
+.lvrow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-top:16px;padding-top:14px;border-top:1px solid #2f333c}
+.lvrow b{font-size:20px;color:#ffe94d}.lvrow span{color:#cfd3dc;font-size:14px}
+.xp{height:10px;border-radius:5px;background:#2f333c;overflow:hidden;margin-top:8px}
+.xp i{display:block;height:100%;background:#ffe94d;border-radius:5px}
+.ql{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.ql li{display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:12px;padding:9px 12px;font-size:15px}
+.ql li i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:900}
+.ql li.ok i{background:var(--blue);border-color:var(--blue);color:#fff}
+.ql li.ok{color:var(--mute)}
+.ql li em{margin-left:auto;font-style:normal;font-size:13px;font-weight:700;color:var(--blue);white-space:nowrap}
+.rq{display:grid;gap:8px}
+.rq button{border:0;text-align:left;background:var(--paper);border-radius:12px;padding:10px 14px;box-shadow:inset 4px 0 0 var(--red);display:grid;gap:2px}
+.rq button b{font-size:15px}.rq button span{font-size:13px;color:var(--mute)}
+.rq button em{font-style:normal;font-size:13px;color:var(--red);font-weight:700}
+.mt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mt>div{background:var(--paper);border-radius:12px;padding:10px 12px}
+.mt b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.mt span{font-size:12px;color:var(--mute);display:block}
+.mt .bar2{height:6px;border-radius:3px;background:var(--line);margin:6px 0 4px;overflow:hidden}
+.mt .bar2 i{display:block;height:100%;background:var(--blue)}
+.mt .lo .bar2 i{background:var(--red)}
+.board{display:grid;gap:10px;margin-top:6px}
+.brow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center}
+.brow>p{margin:0;font-size:13px;color:var(--mute);line-height:1.3}.brow>p b{display:block;color:var(--ink);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;position:relative}
+.tiles::before{content:"";position:absolute;left:4%;right:4%;top:50%;border-top:3px dotted var(--line);z-index:0}
+.brow.rev .tiles{direction:rtl}.brow.rev .tile{direction:ltr}
+.tile{position:relative;z-index:1;border:0;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:12px;min-height:78px;padding:6px 4px;display:grid;align-content:center;justify-items:center;gap:1px;text-align:center}
+.tile b{font-size:15px}.tile small{font-size:11px;color:var(--mute);line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .sr{font-size:13px;letter-spacing:1px;color:var(--line)}.tile .sr em{font-style:normal;color:#e0a800}
+.tile.done{background:var(--band)}
+.tile.gate{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.tile.gate::after{content:"관문";position:absolute;top:-8px;right:-4px;background:var(--ink);color:var(--bg);font-size:10px;font-weight:900;border-radius:6px;padding:1px 5px}
+.tile.gate.clear::after{content:"통과";background:var(--blue);color:#fff}
+.tile.future{opacity:.55}
+.tile.here{box-shadow:inset 0 0 0 3px var(--red);opacity:1}
+.tile.here .pawn{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 2px 6px #0005}
+.fsrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px;color:#cfd3dc}
+.fsrow b{color:#fff}.fsrow .btn{min-height:36px;padding:4px 12px;font-size:14px;background:#2a2d35;color:#fff;box-shadow:none}
+.fsrow.need b{color:#ffb3bb}
+#savemsg{margin-top:6px}
+.toast{background:var(--blue);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;margin-bottom:14px}
+.retry{border-radius:12px;background:light-dark(#fff1f2,#3a1d22);box-shadow:inset 4px 0 0 var(--red);padding:8px 14px;margin:0 0 8px;font-size:15px}
+.retry b{color:var(--red)}
+.qres{border-radius:12px;background:var(--head);color:#fff;padding:12px 14px;margin-bottom:10px;display:grid;gap:4px}
+.qres .sr{font-size:24px;letter-spacing:2px;color:#5b606c}.qres .sr em{font-style:normal;color:#ffe94d}
+.qres p{margin:0;font-size:14px;color:#cfd3dc}.qres p b{color:#ffe94d}
+@media(max-width:1000px){.hm{grid-template-columns:minmax(0,1fr)}.mt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.brow{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles::before{display:none}.brow.rev .tiles{direction:ltr}}
+
+/* plan */
+.plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.wk{grid-column:1/-1;margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.wk b{font-size:20px}.wk span{color:var(--mute)}
+.dc{border:0;text-align:left;background:var(--soft);border-radius:14px;padding:12px 14px;display:grid;gap:2px;min-height:96px;align-content:start}
+.dc b{font-size:15px}.dc span{font-size:14px}.dc small{font-size:13px;color:var(--mute)}
+.dc.done{box-shadow:inset 0 0 0 2px var(--blue)}
+.dc.done b::after{content:" ✓";color:var(--blue)}
+.dc[aria-current=true]{background:var(--band);box-shadow:inset 0 0 0 2px var(--red)}
+
+@media(max-width:1000px){.exw,.tuner,.res{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .dock{border-left:0;border-bottom:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center;padding:8px 16px;gap:4px 12px}
+ .dock .dg{grid-row:span 2}.dread{text-align:left;margin:0}.dread b{font-size:30px}
+ .dock .hide-s{display:none}
+ :root{--fs:24px}
+}
+/* mobile */
+.show-s{display:none}
+button,.btn,select{touch-action:manipulation}
+@supports(height:100dvh){html,body{height:100dvh}}
+header{padding-top:max(10px,env(safe-area-inset-top))}
+footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.micset{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:18px}
+.micset .devwrap{flex:1 1 220px}
+.micset .msg{flex-basis:100%}
+.mrow{gap:6px;align-items:center;grid-column:2}
+.mrow .btn{min-height:38px;padding:4px 10px;font-size:14px;flex:none}
+.mrow .devsel{min-height:38px}
+@media(max-width:860px){
+ .show-s{display:flex}
+ .dock{grid-template-columns:96px minmax(0,1fr)}
+ .dread b{font-size:26px}.dread span{font-size:12px}
+ body[data-step=read] .dock .endhz{display:block;grid-column:2;padding:4px 10px;font-size:12px}
+ body[data-step=read] .dock .endhz b{font-size:16px;display:inline;margin-right:6px}
+ header .ht .pen{display:none}
+ #daybtn{margin-left:0;width:100%;text-align:left}
+ .steps button{padding:8px 10px;font-size:14px}
+ footer{gap:8px}footer .btn{padding:8px 12px;font-size:15px}footer .where{font-size:12px}
+ .ctrl{gap:6px}.ctrl .btn,.seg2 button{min-height:40px}
+ .clock{font-size:20px}
+ .seg{padding:10px 6px 10px 10px;gap:8px}
+ .pos .d{font-size:40px}.btn.big{width:100%}
+ .stage{padding:14px 14px}
+ .dock{order:-1}
+ #dtheme{display:none}
+ body[data-step=read] .meta,body[data-step=read] .thead .pen{display:none}
+ body[data-step=read] h2{font-size:22px}
+ .ctrl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ctrl>*{flex:none}
+ .ctrl .clock{position:sticky;right:0;background:var(--bg);padding-left:6px}
+}
+@media(hover:none) and (pointer:coarse){kbd,.keys{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ht"><b>아나운서처럼 말하기</b><span class="pen">30일 뒤, 130Hz로 열고 125Hz로 닫는 목소리</span>
+    <button id="daybtn">진행판 · Day <span id="dnum">1</span> / 30 · <span id="dtheme"></span></button></div>
+  <nav class="steps" id="steps" aria-label="오늘 수업 단계"></nav>
+</header>
+
+<div class="app">
+  <div class="stage" id="stage">
+
+    <section id="s-home" hidden>
+      <div id="toast"></div>
+      <div class="hm">
+        <div class="card pos" id="hpos"></div>
+        <div class="card"><p class="lab">오늘의 퀘스트</p><ul class="ql" id="hquest"></ul>
+          <p class="lab" style="margin-top:16px">복습 퀘스트 · 약했던 곳 다시 깨기</p><div class="rq" id="hrev"></div></div>
+      </div>
+      <div class="card micset"><label class="devwrap"><span>마이크 입력 장치 — 블루투스·유선 마이크를 연결했다면 여기서 고르기</span><select class="devsel" aria-label="마이크 입력 장치"><option value="">기본 마이크</option></select></label><button class="btn" id="micbtn4">● 마이크 켜서 확인</button><p class="msg" data-msg></p></div>
+      <div class="card" style="margin-top:18px"><p class="lab">아나운서 지표 · 최근 녹음 3개 기준</p><div class="mt" id="hmet"></div></div>
+      <p class="lab" style="margin-top:22px">30일 진행판 — 칸을 누르면 그날로 이동</p>
+      <div class="board" id="board"></div>
+    </section>
+
+    <section id="s-ex" hidden>
+      <div class="startbox" id="startbox">
+        <h2 id="extitle"></h2>
+        <p class="sub" id="exsub" style="margin:0"></p>
+        <div class="row"><button class="btn main big" id="go">▶ 오늘 수업 시작 <kbd>Space</kbd></button></div>
+        <p class="msg" data-msg>시작하면 마이크가 켜지고, 목소리로 통과할 때마다 다음 훈련으로 자동으로 넘어갑니다.</p>
+      </div>
+      <div class="exw">
+        <div class="excur" id="excur"></div>
+        <div>
+          <p class="lab">이 단계 훈련</p>
+          <div class="exlist" id="exlist"></div>
+          <div class="row" style="margin-top:12px"><button class="btn" id="skip">건너뛰기 <kbd>Enter</kbd></button><button class="btn" id="redo">처음부터</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="s-tune" hidden>
+      <div class="tuner">
+        <div>
+          <div class="thead"><h2>음 잡기</h2><span class="pen">입 다물고 “음~” → 바늘을 가운데로</span></div>
+          <div class="gauge"><svg id="gauge" viewBox="0 0 400 236" role="img" aria-label="목표 음 대비 바늘"></svg>
+            <div class="read" id="read"><b id="hz">—</b><span id="note">마이크를 켜면 바늘이 움직입니다</span></div></div>
+          <div class="pnum" style="max-width:540px;margin:14px auto 6px"><b id="holdtx">가운데에서 3초 버티기</b><span id="holdsec"></span></div>
+          <div class="pbar" style="max-width:540px;margin:0 auto 18px"><i id="holdbar"></i></div>
+          <p class="lab">파형</p><div class="cvbox"><canvas id="wave"></canvas></div>
+          <p class="lab" style="margin-top:14px">최근 10초 음높이</p><div class="cvbox"><canvas id="trail"></canvas></div>
+        </div>
+        <div style="display:grid;gap:14px">
+          <button class="btn main" id="micbtn">● 마이크 켜기</button>
+          <label class="devwrap"><span>입력 장치</span><select class="devsel" aria-label="마이크 입력 장치"><option value="">기본 마이크</option></select></label>
+          <p class="msg" data-msg></p>
+          <div><p class="lab">목표 음</p><div class="tones" id="targets"></div></div>
+          <button class="btn" id="reftone" aria-pressed="false">♪ 목표 음 들려주기 <kbd>T</kbd></button>
+          <p class="pen" style="color:var(--red);font-size:21px;line-height:1.25;margin:0">바늘이 오른쪽(높음)이면 턱 1cm 당기고 한 음 내려놓기. 기준음은 이어폰으로.</p>
+          <button class="btn" id="skip2">건너뛰기 <kbd>Enter</kbd></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="s-read" hidden>
+      <div class="thead"><h2 id="tname"></h2><span class="pen" id="tpen"></span></div>
+      <div class="meta" id="tmeta"></div>
+      <div class="retry" id="retry" hidden></div>
+      <div class="ctrl">
+        <button class="btn main" id="play">● 녹음하며 읽기 <kbd>Space</kbd></button>
+        <button class="btn" id="reset">⟲ 처음 <kbd>Esc</kbd></button>
+        <div class="seg2" role="group" aria-label="원고 고르기" id="pick"></div>
+        <div class="seg2" role="group" aria-label="읽기 방식"><button id="m-auto">프롬프터</button><button id="m-man">직접 스크롤</button></div>
+        <div class="seg2" role="group" aria-label="속도"><button id="sp-dn">−</button><button id="sp" tabindex="-1">1.0×</button><button id="sp-up">+</button></div>
+        <div class="seg2" role="group" aria-label="글자 크기"><button id="fs-dn">가−</button><button id="fs-up">가+</button></div>
+        <button class="btn" id="notes">메모</button>
+        <div class="clock" id="clock">0:00</div>
+      </div>
+      <div class="bar" id="bar"></div>
+      <div class="pwrap">
+        <div class="guide" aria-hidden="true"></div>
+        <div class="prompter" id="pr"></div>
+      </div>
+    </section>
+
+    <section id="s-result" hidden>
+      <div class="res">
+        <div>
+          <p class="lab" id="rtitle"></p>
+          <div class="score"><b id="score">—</b><span id="scoretx"></span></div>
+          <p class="cmp" id="cmp"></p>
+          <div class="cvbox"><canvas id="cv"></canvas></div>
+          <audio id="aud" controls hidden></audio>
+          <div class="row" style="margin-top:10px"><button class="btn" id="fsave" hidden>폴더에 저장</button><a class="btn" id="save" hidden>녹음 파일 저장</a><button class="btn" id="again">⟲ 다시 읽기 <kbd>Space</kbd></button><button class="btn main" id="fin">다음 <kbd>Enter</kbd></button></div>
+          <p class="msg" id="savemsg"></p>
+          <div class="stats" id="stats"></div>
+        </div>
+        <div>
+          <div class="qres" id="qres" hidden></div>
+          <p class="lab">개선점</p>
+          <div class="fb" id="fb"></div>
+        </div>
+      </div>
+      <details>
+        <summary>지난 기록 · 파일로 분석</summary>
+        <div class="takes" id="takes"></div>
+        <div class="row" style="margin-top:10px"><label class="btn fileup" for="file">녹음 파일 올려 분석<input type="file" id="file" accept="audio/*,.m4a,.mp3,.wav,.webm"></label><button class="btn" id="clear">기록 지우기</button><span class="msg" id="filemsg"></span></div>
+      </details>
+    </section>
+
+    <section id="s-plan" hidden>
+      <h2>30일 과정</h2>
+      <p class="sub">끝났을 때 목표: 원고를 펴면 첫 음이 130Hz에 놓이고, 문장 끝이 125Hz로 단단히 닫히며, 쉼과 억양이 원고 기호대로 나오는 아나운서 발성. 주차마다 통과 기준이 있고, Day 29·30에 Day 1과 같은 원고로 비교합니다.</p>
+      <div class="plan" id="plan"></div>
+    </section>
+  </div>
+
+  <aside class="dock" aria-label="실시간 음높이">
+    <div class="dg"><svg id="dgauge" viewBox="0 0 400 236" role="img" aria-label="음높이 바늘"></svg></div>
+    <div class="dread" id="dread"><b id="dhz">—</b><span id="dnote">마이크 꺼짐</span></div>
+    <div class="mrow show-s"><button class="btn" id="micbtn3">● 마이크</button><select class="devsel" aria-label="마이크 입력 장치"><option value="">기본 마이크</option></select></div>
+    <div class="lvl hide-s" title="입력 크기"><i id="lvl"></i></div>
+    <div class="endhz hide-s" id="endhz"><b>—</b>방금 구절 끝음 · 목표 125Hz</div>
+    <div class="cvbox hide-s"><canvas id="mini"></canvas></div>
+    <button class="btn hide-s" id="micbtn2">● 마이크 켜기 <kbd>M</kbd></button>
+    <label class="devwrap hide-s"><span>입력 장치</span><select class="devsel" aria-label="마이크 입력 장치"><option value="">기본 마이크</option></select></label>
+    <p class="msg hide-s" data-msg></p>
+    <div class="keys hide-s"><span><kbd>Space</kbd> 시작 · 멈춤</span><span><kbd>Enter</kbd> 다음 · 건너뛰기</span><span><kbd>←</kbd><kbd>→</kbd> 구절 이동</span><span><kbd>Esc</kbd> 처음으로</span></div>
+  </aside>
+</div>
+
+<footer>
+  <button class="btn" id="prev">← 이전</button>
+  <span class="where" id="where"></span>
+  <button class="btn main" id="next">다음 →</button>
+</footer>
+
+<script>
+{
+/* ================= content ================= */
+const PDF=[
+ {title:'다큐 · 뉴스 내레이션',pen:'중저음 130Hz 고정 · 신뢰감 톤',genre:'calm',len:45,
+  meta:[['목표 톤','낮고 단단한 문장 종결, 뉴스 앵커의 무게감'],['기준 음역','125~135Hz (C3)'],['문장 끝','기본 ↘ · 125Hz로 착지']],end:'차분하게, 뉴스 앵커처럼',
+  segs:[
+  [0,'{기준 C3} 우리는 어디에서 왔을까요? ↗ / *138억 년* 전, / 모든 것은 / 한 *점*에서 시작됐습니다. ↘',['첫 ‘우’를 130Hz로 — 높게 열면 바로 한 음 내려놓기','‘138억 년’은 또박또박. 입을 세로로 벌려 모음 끝까지 붙들기']],
+  [10,'// 그 점은 / 빛보다 빠르게 퍼져 나갔고, / *46억 년* 전에는 / 태양 곁에 / 작은 행성 하나가 자리를 잡았습니다. ↘',['‘//’에서 어깨 툭 내리고 코로 0.8초 — 숨 소리 나면 마이크가 먹는다','‘빛보다 빠르게’는 속도 살짝 올리고, ‘자리를 잡았습니다’에서 다시 천천히']],
+  [22,'// 그리고 약 *30만 년* 전. / 바로 이 행성에서 / 처음으로 / {↓ -1음} 우리가 태어났습니다. ↘',['‘우리가’ — 입꼬리 힘 빼고 턱 1cm 당긴 채 세로로 열기','‘태어났습니다’는 125Hz로 단단하게 닫기']],
+  [33,'// 별의 *먼지*로 만들어진 존재가, / 밤하늘의 별을 보며 / {↑ +2음} 스스로에게 / 묻기 시작한 겁니다. ↘',['‘별을 보며’에서 살짝 여운 두고 한 박자 쉬기','‘겁니다’를 길게 끌지 말고 한 음 내려 무게 있게 착지']],
+  [42,'// !모든 것의 역사!는, / 바로 *그 질문*에서 출발합니다. ↘',['마지막 문장은 조금 더 낮게, 더 천천히','‘출발합니다’ 끝까지 소리 유지 → 여운 2초']]]},
+ {title:'강의 · 릴스 설명',pen:'완급조절 · 친근한 전달력',genre:'lively',len:45,
+  meta:[['목표 톤','질문은 올리고 반전은 쉬어 가는 구어체'],['기준 음역','115~155Hz 안에서, 기본 130Hz'],['속도','빠르게 ↔ 또박또박']],end:'웃는 얼굴로, 카메라 보며!',
+  segs:[
+  [0,'{기준 C3} 영어, / {↑ +2음} 아직도 외우고만 계세요? ↗ // {↓ -1음} 잠깐만요. / 방향이 살짝 틀렸습니다. ↘',['질문은 위로 확 ↗, ‘잠깐만요’는 푹 아래로 — 이 낙차가 완급조절의 핵심','입꼬리가 올라가면 소리가 밝아진다 (130~145Hz 안에서)']],
+  [8,'원어민이 입에 달고 사는 단어, / {↑ +2음} 뭘까요? ↗ // {또박또박} 바로, / *do* / 입니다. ↘',['‘do’는 짧게 톡! 입 모양 크게','‘뭘까요?’는 목이 아니라 얼굴로 올리기']],
+  [16,'카페에서 이렇게 주문해요. / {빠르게} I’ll do a bowl with chicken. // {↑ +2음} 사이즈는요? ↗ / {또박또박} I’ll do a !large!, please. ↘',['영어 문장은 20% 빠르게, 끝 자음은 살리기','‘large’에 살짝 [↑ +2음] — 여기가 한 방']],
+  [27,'결제할 때도 / {빠르게} I’ll do a *card*. // {↑ +2음} 약속 잡을 땐? ↗ / {또박또박} Can we do !Thursday!? ↗ //',['‘card’·‘Thursday’는 한 박자 늦게, 정확하게','‘Thursday?’는 끝을 흘리지 말고 딱 닫기']],
+  [36,'{빠르게} 메뉴만 바꿔 끼우면 / 주문도, 결제도, 약속도 / 전부 됩니다. // 오늘부터, / *do* 하나로 / {↓ -1음} 말해 보세요. ↘',['속도를 올렸다가 ‘오늘부터’에서 브레이크','‘말해 보세요’는 한 음 내려, 다정하지만 단단하게']],
+  [43,'{빠르게} 그럼, / 시작합니다! ↘',['끝은 짧고 경쾌하게 — 딱!']]]},
+ {title:'에세이 · 오디오북 낭독',pen:'긴 호흡 · 감성 여운',genre:'calm',len:45,
+  meta:[['목표 톤','여운 있는 어미, 끝까지 이어 가는 호흡'],['기준 음역','125~135Hz 낮게 깔기'],['호흡','한 문장 한 호흡 · //에서만']],end:'천천히, 속삭이듯 시작!',
+  segs:[
+  [0,'{기준 C3} 바르셀로나의 아침은 / *늦게* 시작됩니다. ↘ // 일곱 시가 지나도 / 골목의 가게들은 / 아직 문을 닫고 있고, / 빵집에서만 / 따뜻한 김이 창밖으로 번^집니다. ↘',['‘//’에서만 코로 0.8초 — 문장 중간에 몰래 숨 쉬지 않기','125~130Hz 바닥을 깔아야 여운이 남는다']],
+  [13,'// 어제 / 처음 만난 낱말 하나를 / 주머니에 넣고 / 길을 나섰습니다. ↘ // 그 낱말은 / *아^직*. / 스페인어로 / _todavía_. ↘',['‘주머니에 넣고’는 작게, ‘길을 나섰습니다’에서 풀어 주기','‘아:직’ 장음 0.5박자 — todavía는 또박또박']],
+  [24,'// 그 단어를 입안에서 굴려 보다가, / 나는 / 아직 다 도착하지 않았다는 사실이 / {↓ -1음} *이상하게도* / 마음을 놓이게 하는 걸 느꼈습니다. ↘',['‘나는’ 뒤에 살짝 쉼. 서두르면 문장이 납작해진다','‘이상하게도’ 앞에서 한 음 내려앉기']],
+  [36,'// 서두르지 않아도 괜찮은 아침이었습니다. ↘ // 그래서 오늘도 / {↓ -1음} 천^천히, / 문을 엽니다. ↘',['어미 ‘-습니다’ 끝까지 사수! 125Hz에서 여운','‘엽니다’는 2초 여운 두고 끊기']]]}
+];
+const W=[
+ {s:'d2',title:'뉴스 단신 · 한파',pen:'중심음 유지 · 숫자 또박또박',genre:'calm',len:38,
+  meta:[['목표 톤','정보 전달, 흔들림 없는 130Hz'],['문장 끝','모든 문장 ↘ 125Hz']],end:'담담하게, 정확하게',
+  segs:[
+  [0,'{기준 C3} 오늘 아침 / 서울의 기온은 / *영하 5도*까지 내려가며 / 올겨울 들어 가장 추웠습니다. ↘',['‘오늘 아침’을 높게 열지 않기 — 첫 음 130Hz','숫자 ‘영하 5도’는 한 박자 늦게, 또박또박']],
+  [11,'// 기상청은 / 이번 추위가 / *주말까지* 이어지겠다고 / 내다봤습니다. ↘',['‘기상청은’ 뒤 짧은 쉼 — 숨은 참기','‘내다봤습니다’ 끝은 125Hz로 단단히']],
+  [20,'// 특히 / 출근길에는 / 바람까지 강하게 불어 / {↓ -1음} 체감 온도가 / *영하 12도* 안팎에 머물겠습니다. ↘',['속도는 일정하게, 문장이 길어도 서두르지 않기','‘체감 온도’ 앞에서 한 음 내려 정보 톤']],
+  [32,'// 건강 관리에 / 각별히 유의하시기 바랍니다. ↘',['마지막 당부는 천천히, 따뜻하지만 단단하게','‘바랍니다’ 끝까지 소리 유지 → 여운 1초']]]},
+ {s:'d3',title:'다큐 · 깊은 바다',pen:'장음과 여운 · 낮게 깔기',genre:'calm',len:40,
+  meta:[['목표 톤','느리고 깊게, 다큐 내레이션'],['장음','깊:은, 아:직 — 0.5박자']],end:'바닥을 깔고, 여운을 남기며',
+  segs:[
+  [0,'{기준 C3} 바다는 / 지구 표면의 / *70퍼센트*를 덮고 있습니다. ↘',['첫 문장은 낮고 느리게. 숫자에만 힘','‘있습니다’ 끝 125Hz']],
+  [8,'// 그러나 / 우리가 직접 본 바다는 / 그중 / *5퍼센트*도 되지 않습니다. ↘',['‘그러나’ 뒤 쉼으로 반전을 예고','‘5퍼센트도’ 강세, ‘않습니다’ 내려 닫기']],
+  [18,'// 빛이 닿지 않는 / 깊^은 바다에서는 / 지금도 / 이름 없는 생명들이 / {↓ -1음} 조용히 / 살아가고 있습니다. ↘',['‘깊:은’ 모음을 끌어 깊이를 소리로','‘조용히’는 한 음 내려 작게, 속삭이듯']],
+  [30,'// 바다는 / 아^직, / 우리가 모르는 / *가장 큰 세계*입니다. ↘',['‘아:직’ 뒤에 쉼 — 여기가 이 글의 무게','‘세계입니다’ 2초 여운']]]},
+ {s:'d4',title:'강의 오프닝 · 스마트폰',pen:'질문 ↗ 과 답 ↘ 의 낙차',genre:'lively',len:38,
+  meta:[['목표 톤','청중에게 말 거는 강의'],['억양','질문 +2음, 답 −1음']],end:'청중 눈을 보며, 웃으며',
+  segs:[
+  [0,'{기준 C3} 여러분, / {↑ +2음} 하루에 / 몇 번이나 / 스마트폰을 보시나요? ↗',['‘여러분’은 130Hz로 부르고, 질문에서 올리기','끝 ↗는 목이 아니라 눈썹으로']],
+  [7,'// {↓ -1음} 평균, / *100번*이 넘습니다. ↘ // 놀랍죠? ↗',['답은 푹 내려서 — 질문과 낙차를 크게','‘놀랍죠?’는 가볍게 툭']],
+  [16,'// 그런데 / 정작 / 무엇을 봤는지 / {또박또박} 기억나는 건 / *거의 없습니다*. ↘',['‘그런데’ 뒤 쉼으로 반전','‘거의 없습니다’ 또박또박, 끝 125Hz']],
+  [26,'// 오늘은 / 그 *100번* 중 / 단 한 번을, / {↓ -1음} 나를 위해 쓰는 법을 / 이야기해 보겠습니다. ↘',['‘단 한 번을’에서 속도 늦추기','마지막은 약속하듯 단단하게']]]},
+ {s:'d5',title:'광고 내레이션 · 아침 커피',pen:'완급 · 빠르게 ↔ 또박또박',genre:'lively',len:30,
+  meta:[['목표 톤','짧고 선명한 광고'],['속도','도입 빠르게, 제품은 천천히']],end:'마지막 한 마디에 미소',
+  segs:[
+  [0,'{빠르게} 바쁜 아침, / 시간은 없고, / 할 일은 많고. //',['첫 줄은 숨 가쁘게 빠르게 — 그래도 음은 130Hz','‘많고’ 뒤 //에서 확 멈추기']],
+  [6,'{↓ -1음} {또박또박} 잠깐, / *한 잔*이면 충분합니다. ↘',['‘잠깐’에서 브레이크. 한 음 내려 차분히','‘한 잔’ 강세']],
+  [13,'// 갓 내린 / 따뜻한 커피 한 잔이 / 당신의 *아침*을 / {↑ +2음} 다시 / 시작하게 합니다. ↘',['‘따뜻한’은 따뜻하게 — 소리를 둥글게','‘다시’만 살짝 올리고 끝은 내려 닫기']],
+  [24,'// 오늘도 / {↓ -1음} 천^천히, / *좋은 하루*. ↘',['‘천:천히’ 장음','‘좋은 하루’ 끝은 짧게, 미소로']]]},
+ {s:'d6',title:'오디오북 · 할머니의 부엌',pen:'긴 호흡 · 소설 낭독',genre:'calm',len:42,
+  meta:[['목표 톤','이야기를 들려주는 낭독'],['호흡','//에서만 숨, 문장 중간 금지']],end:'조용히, 끝까지 이어서',
+  segs:[
+  [0,'{기준 C3} 할머니의 부엌에는 / 늘 / 작은 라디오가 / 켜져 있었다. ↘',['소설 어미 ‘-었다’를 흘리지 말고 끝까지','첫 문장은 낮게 — 이야기 속으로 들어가는 문']],
+  [9,'// 지직거리는 소리 사이로 / 오래된 노래가 흘러나오면, / 할머니는 / *칼질*을 멈추고 / 가만히 / 귀를 기울였다. ↘',['한 문장 한 호흡 — 몰래 숨 쉬지 않기','‘가만히’에서 속도와 소리를 함께 줄이기']],
+  [22,'// 나는 그 노래의 제목을 / 끝내 / 묻지 못했다. ↘',['‘끝내’ 앞뒤 쉼 — 이 글의 무게','‘못했다’는 한 음 내려 조용히 닫기']],
+  [30,'// 다만 / 지금도 / 비슷한 가락이 들리면, / {↓ -1음} 나는 / 그 부엌의 / *따뜻한 김*을 / 떠올린다. ↘',['‘다만’ 뒤 쉼','마지막 ‘떠올린다’ 2초 여운']]]},
+ {s:'d7',title:'주간 뉴스 오프닝',pen:'1주차 종합 · 앵커 멘트',genre:'calm',len:36,
+  meta:[['목표 톤','앵커의 첫인사, 신뢰감'],['통과 기준','중심 125~135Hz · 끝음 130Hz 이하']],end:'1주차 마무리 — 지난 기록과 비교해 보기',
+  segs:[
+  [0,'{기준 C3} 안녕하십니까. / *12월 셋째 주*, / 주간 뉴스입니다. ↘',['‘안녕하십니까’ 첫 음이 오늘의 인상 — 130Hz','‘뉴스입니다’ 125Hz로 착지']],
+  [7,'// 이번 주에는 / 첫눈과 함께 / 한파가 찾아왔고, / 도로 곳곳이 / *얼어붙었습니다*. ↘',['나열은 같은 높이로, 끝에서만 내리기','‘얼어붙었습니다’ 또박또박']],
+  [17,'// 한편 / 연말을 앞두고 / 이웃을 돕는 / 따뜻한 손길도 / {↑ +2음} 이어지고 있습니다. ↘',['‘한편’에서 화제 전환 — 쉼 0.3초','‘따뜻한 손길’은 소리를 둥글게']],
+  [28,'// 차분하게 / 한 주를 정리해 보겠습니다. ↘ // 첫 소식입니다. ↘',['마지막 두 문장은 같은 높이로 단단히','‘첫 소식입니다’ 짧고 분명하게']]]},
+ {s:'d8',title:'라디오 오프닝 · 밤 10시',pen:'공명 · 소리를 앞으로 둥글게',genre:'calm',len:40,
+  meta:[['목표 톤','가까이서 말 거는 따뜻한 라디오'],['공명','입 앞 30cm에 소리를 놓기']],end:'청취자 한 사람에게 말하듯',
+  segs:[
+  [0,'{기준 C3} 안녕하세요, / 밤 열 시의 *라디오*입니다. ↘',['‘안녕하세요’는 웃는 입 모양으로, 그래도 130Hz','‘라디오입니다’ 끝을 둥글게 닫기']],
+  [6,'// 오늘 하루, / 어떠셨나요? ↗ // 바쁘게 지나간 시간 사이로 / 잠깐 / *숨 돌릴 틈*은 있으셨는지요. ↘',['질문은 살짝만 ↗ — 라디오는 과장하지 않는다','‘숨 돌릴 틈’에서 소리를 앞으로 내보내기']],
+  [18,'// 창밖에는 / 조용히 / 겨울비가 내리고 있습니다. ↘',['‘조용히’는 작게, 그러나 끝까지 소리 유지','입술 앞이 간질간질하면 공명이 앞으로 온 것']],
+  [26,'// 이 비가 그칠 때까지, / {↓ -1음} 오늘 밤은 / *천^천히* / 함께 걸어 보겠습니다. ↘',['‘천:천히’ 장음 0.5박자','마지막 문장은 한 음 낮게, 약속하듯']]]},
+ {s:'d9',title:'날씨 · 지명과 숫자',pen:'발음 · 받침과 숫자 또박또박',genre:'calm',len:40,
+  meta:[['목표 톤','정확한 정보 전달'],['발음','받침 끝까지, 숫자는 한 박자 늦게']],end:'입을 크게, 소리는 작게',
+  segs:[
+  [0,'{기준 C3} 내일 아침 기온은 / 서울 *영하 7도*, / 춘천 *영하 11도*, / 대관령은 / *영하 15도*까지 내려가겠습니다. ↘',['숫자마다 입 모양 분명히 — ‘십일’ ‘십오’','나열은 같은 높이, 마지막만 내리기']],
+  [12,'// 낮 기온은 / 대전과 광주 *2도*, / 부산 *6도*로 / 어제보다 / 조금 낮겠습니다. ↘',['‘광주’ ㅇ 받침 살리기','‘조금 낮겠습니다’ 125Hz 착지']],
+  [22,'// 제주 산지와 / 울릉도·독도에는 / 밤사이 / 최고 *20센티미터*의 / 많은 눈이 내리겠습니다. ↘',['‘울릉도·독도’ 받침 ㄹ·ㅇ 흘리지 않기','‘20센티미터’ 단위까지 또박또박']],
+  [33,'// {또박또박} 빙판길 / 미끄럼 사고에 / 유의하시기 바랍니다. ↘',['당부는 속도를 늦춰서','끝까지 소리 유지 → 여운 1초']]]},
+ {s:'d10',title:'자연 다큐 · 철새의 길',pen:'공명 · 가슴 울림으로 깊게',genre:'calm',len:44,
+  meta:[['목표 톤','느리고 깊은 다큐 내레이션'],['공명','“음~”으로 가슴 울림 확인 후 시작']],end:'풍경을 그리듯, 여유 있게',
+  segs:[
+  [0,'{기준 C3} 해마다 가을이면, / 수만 마리의 철새가 / *북쪽*에서 / 이 강으로 날아옵니다. ↘',['첫 문장은 화면을 여는 소리 — 낮고 넓게','‘북쪽에서’ 강세 후 쉼']],
+  [10,'// 그들이 건너온 거리는 / 무려 / *4천 킬로미터*. ↘',['‘무려’ 뒤 쉼으로 기대감','숫자는 또박또박, 끝은 내려 닫기']],
+  [17,'// 쉬지 않고 날갯짓을 이어 온 몸은 / 이곳에서 / 비로소 / {↓ -1음} 긴 숨을 고릅니다. ↘',['‘비로소’ 앞뒤 쉼 — 이 장면의 중심','‘긴 숨을’에서 실제로 소리를 길게']],
+  [29,'// 강은 / 아무것도 묻지 않고, / 지친 날개들을 / 조용히 / *품^어* 줍니다. ↘',['‘아무것도 묻지 않고’는 작고 부드럽게','‘품:어’ 장음, 끝 2초 여운']]]},
+ {s:'d11',title:'강의 · 영어 표현 세 가지',pen:'발음 · 한국어와 영어 오가기',genre:'lively',len:42,
+  meta:[['목표 톤','친근한 설명 강의'],['발음','영어는 끝 자음, 한국어는 받침']],end:'카메라를 보며 미소로',
+  segs:[
+  [0,'{기준 C3} 오늘은 / 회의에서 바로 쓰는 / 영어 표현 / *세 가지*를 알려 드릴게요. ↘',['‘세 가지’ 강세 — 오늘의 약속','설명 강의도 첫 음은 130Hz']],
+  [9,'// 첫 번째. / {또박또박} !Let me check!. ↘ // “확인해 볼게요”라는 뜻이죠. ↘',['‘check’ 끝 k 소리 살리기','영어 뒤 쉼 → 한국어 설명은 한 음 낮게']],
+  [19,'// 두 번째. / {또박또박} !That makes sense!. ↘ // “이해됐어요”를 / 훨씬 *자연스럽게* 말하는 법입니다. ↘',['‘sense’ s 소리 끝까지','‘자연스럽게’에서 소리를 밝게']],
+  [30,'// 마지막. / {↑ +2음} !Could you walk me through it!? ↗ // {↓ -1음} “차근차근 설명해 줄래요?” / 오늘 바로 써 보세요. ↘',['질문 영어는 끝을 살짝 ↗','‘오늘 바로 써 보세요’는 다정하고 단단하게']]]},
+ {s:'d12',title:'동화 낭독 · 작은 등대',pen:'공명 · 인물마다 소리 색 바꾸기',genre:'lively',len:44,
+  meta:[['목표 톤','아이에게 읽어 주는 동화'],['인물','등대는 낮게, 갈매기는 높고 빠르게']],end:'끝 문장은 잠들기 전처럼',
+  segs:[
+  [0,'{기준 C3} 바닷가 끝에는 / 아주 작은 *등대*가 살았어요. ↘',['동화 첫 문장은 천천히, 눈을 크게 뜬 얼굴로','‘살았어요’ 끝을 부드럽게']],
+  [7,'// 어느 날 / 갈매기가 날아와 물었어요. / {↑ +2음} {빠르게} “넌 왜 그렇게 작아?” ↗',['갈매기 대사는 높고 빠르게 — 그래도 155Hz 안','대사 앞 짧은 쉼']],
+  [16,'// 등대는 / {↓ -1음} 천^천히 대답했어요. / “작아도 / *멀리까지* 비출 수 있거든.” ↘',['등대 목소리는 한 음 낮고 느리게','‘멀리까지’에서 소리를 앞으로 멀리']],
+  [28,'// 그날 밤, / 길을 잃은 배 한 척이 / 작은 불빛을 따라 / *무사히* 돌아왔답니다. ↘',['‘그날 밤’ 뒤 쉼으로 장면 전환','‘무사히’ 강세, 마지막은 속삭이듯 여운']]]},
+ {s:'d13',title:'교통 정보 · 퇴근길',pen:'발음 · 빠르지만 또렷하게',genre:'calm',len:36,
+  meta:[['목표 톤','빠르고 정확한 교통 캐스터'],['속도','정보는 빠르게, 핵심은 또박또박']],end:'숨은 //에서만',
+  segs:[
+  [0,'{기준 C3} 퇴근길 교통 상황입니다. ↘ // 경부고속도로 / *서울 방향*은 / 신갈 분기점부터 / 정체가 이어지고 있습니다. ↘',['‘서울 방향’ 강세 — 듣는 사람이 기다리는 정보','지명은 빠르되 받침은 살리기']],
+  [12,'// 서해안선 / *목포 방향*은 / {빠르게} 비교적 원활한 흐름을 보이고 있고요, / 올림픽대로는 / 사고 처리로 / *한 차로*가 막혀 있습니다. ↘',['나열은 같은 높이, 강세어에서만 힘','‘한 차로’ 또박또박']],
+  [26,'// 빗길이 미끄럽습니다. / {↓ -1음} 안전거리 / *꼭* 지켜 주세요. ↘',['당부는 속도를 늦춰서','‘꼭’ 짧고 단단하게, 끝 125Hz']]]},
+ {s:'d14',title:'뉴스 리포트 · 동네 서점',pen:'2주차 종합 · 공명과 발음',genre:'calm',len:45,
+  meta:[['목표 톤','현장 리포트, 차분한 신뢰감'],['통과 기준','115~155Hz 안 80% 이상']],end:'2주차 마무리 — 1주차 기록과 비교',
+  segs:[
+  [0,'{기준 C3} 골목 안 작은 서점. / 문을 열자 / 종이 냄새가 먼저 / 손님을 맞습니다. ↘',['현장 리포트 첫 문장 — 장면을 그리듯','‘맞습니다’ 끝 125Hz']],
+  [9,'// 동네 서점은 / 지난 *10년* 사이 / 절반 가까이 / 문을 닫았습니다. ↘',['숫자 ‘10년’ 또박또박','‘절반 가까이’ 뒤 쉼으로 무게']],
+  [18,'// 하지만 / 이곳은 / 책 모임과 / 작은 낭독회로 / *단골*을 늘려 가고 있습니다. ↘',['‘하지만’ 뒤 쉼으로 반전','나열은 같은 높이로']],
+  [29,'// {또박또박} “책을 파는 곳이 아니라, / *이야기가 모이는 곳*이 되고 싶어요.” ↘',['인용은 한 음 밝게, 그러나 과장 없이','따옴표 끝 쉼']],
+  [38,'// {↓ -1음} 지금까지 / 골목 서점에서 전해 드렸습니다. ↘',['클로징은 한 음 낮게, 단단하게','‘전해 드렸습니다’ 끝까지 소리 유지']]]},
+ {s:'d15',title:'질문형 강의 · 기억의 비밀',pen:'억양 · 질문 ↗ 답 ↘ 반복',genre:'lively',len:42,
+  meta:[['목표 톤','청중을 끌어들이는 질문형 강의'],['억양','질문 +2음, 답 −1음, 낙차 크게']],end:'질문마다 청중의 눈을 보며',
+  segs:[
+  [0,'{기준 C3} 어제 점심, / {↑ +2음} 뭐 드셨어요? ↗ // {↓ -1음} 바로 생각나시나요? ↗',['첫 질문은 가볍게 ↗','두 번째 질문은 한 음 낮춰 — 같은 높이로 반복하지 않기']],
+  [8,'// 그럼 / {↑ +2음} 초등학교 입학식 날은요? ↗ // {↓ -1음} 의외로 / *더 선명한* 분도 있으실 겁니다. ↘',['질문 → 쉼 → 답, 이 리듬이 강의의 맥박','‘더 선명한’ 강세 후 내려 닫기']],
+  [19,'// 왜 그럴까요? ↗ // 기억은 / 시간이 아니라 / *감정*에 묶이기 때문입니다. ↘',['‘왜 그럴까요?’ 뒤 쉼을 넉넉히 — 1초','‘시간이 아니라 / 감정에’ 대조어에 힘']],
+  [30,'// 오늘은 / 이 *감정의 끈*을 이용해서, / {또박또박} 공부한 내용을 / 오래 붙잡아 두는 법을 / {↓ -1음} 함께 보겠습니다. ↘',['예고 문장은 속도를 늦추며','마지막은 약속하듯 단단하게']]]},
+ {s:'d16',title:'릴스 훅 · 첫 3초',pen:'완급 · 짧고 세게, 그리고 멈춤',genre:'lively',len:26,
+  meta:[['목표 톤','스크롤을 멈추게 하는 첫 3초'],['완급','훅은 빠르게, 반전은 멈춤 뒤']],end:'짧게, 딱!',
+  segs:[
+  [0,'{↑ +2음} {빠르게} 이거 모르면, / *매달 3만 원*씩 버리는 겁니다. ↘',['첫 마디부터 +2음 — 그래도 155Hz 안','‘3만 원’ 강세, 끝은 딱 끊기']],
+  [5,'// {↓ -1음} 잠깐만요. / 넘기지 마세요. ↘',['// 뒤 완전히 멈췄다가 한 음 낮게','‘넘기지 마세요’는 단호하게']],
+  [11,'// 휴대폰 *요금제*, / {또박또박} 마지막으로 바꾼 게 / {↑ +2음} 언제예요? ↗',['질문은 진짜 궁금한 얼굴로','‘요금제’ 또박또박']],
+  [18,'// {빠르게} 딱 1분이면 확인됩니다. / {↓ -1음} 지금 / *같이* 해 봐요. ↘',['속도 올렸다가 ‘지금’에서 브레이크','‘같이’ 강세, 끝은 경쾌하게']]]},
+ {s:'d17',title:'인터뷰 질문 · 작가와의 대화',pen:'억양 · 묻는 말의 예의와 호기심',genre:'calm',len:40,
+  meta:[['목표 톤','정중하고 따뜻한 인터뷰어'],['억양','질문 끝은 살짝만 ↗']],end:'상대를 기다리는 쉼까지 연습',
+  segs:[
+  [0,'{기준 C3} 오늘은 / 첫 소설을 펴낸 / 작가 한 분을 모셨습니다. ↘ // 반갑습니다. ↘',['소개 멘트는 차분하게 130Hz','‘반갑습니다’ 미소, 끝 125Hz']],
+  [9,'// 책 제목이 / *「늦게 피는 꽃」*인데요, / {↑ +2음} 어떤 마음으로 / 지으신 건가요? ↗',['제목은 또박또박, 앞뒤 짧은 쉼','질문 끝은 살짝 ↗ — 캐묻지 않게']],
+  [20,'// 주인공이 / 마흔이 넘어서야 / 처음 *자기 이름*으로 / 무언가를 시작하잖아요. ↘',['공감하는 말투 — 속도를 조금 늦춰서','‘자기 이름으로’ 강세']],
+  [30,'// 혹시 / 작가님 이야기도 / *조금* 들어 있나요? ↗',['‘혹시’ 뒤 쉼 — 조심스러움은 쉼에서','질문 뒤 2초 기다리기, 상대 대답 자리']]]},
+ {s:'d18',title:'브랜드 광고 · 오래 쓰는 가방',pen:'완급 · 느린 문장과 빠른 문장의 대비',genre:'lively',len:32,
+  meta:[['목표 톤','감성 브랜드 광고'],['완급','장면은 느리게, 메시지는 짧게']],end:'마지막 한 줄에 브랜드의 무게',
+  segs:[
+  [0,'{기준 C3} 첫 출근 날 / 메고 나간 가방. ↘',['짧은 문장 — 천천히, 장면을 떠올리며','‘가방’ 끝 내려 닫기']],
+  [5,'// {빠르게} 비 오는 날도, / 이사하던 날도, / 처음 혼자 떠난 여행에서도. //',['나열은 점점 빠르게, 같은 높이','마지막 // 에서 완전히 멈춤']],
+  [13,'// {↓ -1음} 가방은 / *낡^아* 갔지만, / 이야기는 / *쌓^여* 갔습니다. ↘',['대조 두 개 — ‘낡아/쌓여’ 장음','한 음 낮게, 여운 있게']],
+  [24,'// {또박또박} 오래 쓸수록 / *당신을 닮는* 가방. ↘',['마지막 카피는 또박또박 — 단어마다 무게','‘가방’ 2초 여운']]]},
+ {s:'d19',title:'시 낭독 · 겨울 창가',pen:'억양 · 행과 행 사이의 쉼',genre:'calm',len:40,
+  meta:[['목표 톤','느리고 조용한 시 낭독'],['쉼','행이 바뀔 때마다 // — 서두르지 않기']],end:'마지막 행 뒤 3초 침묵',
+  segs:[
+  [0,'{기준 C3} 겨울 창가에 앉아 // 식어 가는 찻잔을 / 두 손으로 감싼다 ↘',['시는 문장 끝 ‘-다’도 낮고 부드럽게','행 사이 //는 1초까지 늘려도 좋다']],
+  [10,'// 창밖의 나무는 / 잎을 다 내려놓고도 // *부끄럽지 않다* ↘',['‘다 내려놓고도’ 뒤 긴 쉼','‘부끄럽지 않다’ 한 단어씩']],
+  [21,'// 나도 / 무언가를 내려놓으면 // {↓ -1음} 저렇게 / *가벼^워*질 수 있을까 ↗',['시의 질문은 대답을 바라지 않는 ↗ — 아주 살짝','‘가벼:워’ 장음']],
+  [32,'// 찻잔의 온기가 / 손끝에서 / *천^천히* 사라진다 ↘',['마지막 행은 가장 낮고 느리게','끝 3초 침묵까지가 낭독']]]},
+ {s:'d20',title:'스포츠 하이라이트 · 마지막 1분',pen:'완급 · 고조와 착지',genre:'lively',len:36,
+  meta:[['목표 톤','긴박한 하이라이트 내레이션'],['완급','점점 빠르고 높게 → 마지막에 착지']],end:'고조돼도 목이 아니라 배로',
+  segs:[
+  [0,'{기준 C3} 경기 종료 *1분* 전. / 점수는 / 동점. ↘',['처음은 낮고 차분하게 — 폭발은 아껴 두기','‘동점’ 짧게 끊기']],
+  [7,'// {빠르게} 공을 잡은 7번, / 한 명을 제치고, / 또 한 명을 제치고, //',['점점 빠르게, 점점 +1음씩','목이 조이면 바로 한 음 내리기']],
+  [14,'{↑ +2음} 슛! ↗ // {↑ +2음} *골^인*입니다! ↘',['‘슛’ 뒤 정적 0.8초 — 숨은 코로','‘골:인’ 장음, 155Hz 넘지 않게']],
+  [21,'// {↓ -1음} 마지막 순간, / 모두가 포기하려던 그때. ↘ // 승부는 / *끝까지* / 알 수 없었습니다. ↘',['환호 뒤에는 한 음 낮춰 정리 — 이 낙차가 프로','‘끝까지’ 강세, 마지막 125Hz 착지']]]},
+ {s:'d21',title:'강의 오프닝 · 말 잘하는 사람',pen:'3주차 종합 · 억양과 완급',genre:'lively',len:44,
+  meta:[['목표 톤','자신감 있는 강의 오프닝'],['통과 기준','구절 끝음 평균 130Hz 이하']],end:'3주차 마무리 — 지난 기록과 비교',
+  segs:[
+  [0,'{기준 C3} 말 잘하는 사람, / {↑ +2음} 어떤 사람이 떠오르세요? ↗',['오프닝 첫 질문 — 미소와 함께 ↗','‘말 잘하는 사람’은 130Hz에 놓고 시작']],
+  [7,'// {↓ -1음} 대부분 / 말이 *빠르고*, / 막힘없는 사람을 떠올리십니다. ↘',['답은 한 음 낮게','‘빠르고’ 강세 — 다음 반전을 위해']],
+  [16,'// 그런데 / 실제로 사람들이 / *믿고 따르는* 목소리는 / {↓ -1음} 조금 / 다릅니다. ↘',['‘그런데’ 뒤 쉼','‘조금 / 다릅니다’ 끊어서 무게']],
+  [27,'// {또박또박} 천천히 시작하고, / 쉬어야 할 곳에서 쉬고, / 문장 끝을 / *단단하게* 닫는 사람. ↘',['세 가지 나열 — 같은 리듬으로','‘단단하게’ 말하면서 실제로 단단하게 닫기']],
+  [38,'// 오늘 / 그 방법을 / 같이 연습해 보겠습니다. ↘',['마지막은 느리고 확신 있게','끝음 125Hz, 여운 1초']]]},
+ {s:'d22',title:'긴 다큐 · 소금이 오는 길',pen:'지구력 · 90초 동안 130Hz 유지',genre:'calm',len:92,
+  meta:[['목표 톤','긴 다큐 내레이션, 끝까지 같은 무게'],['지구력','후반에 음이 뜨거나 처지지 않게']],end:'마지막 문장이 첫 문장만큼 단단하게',
+  segs:[
+  [0,'{기준 C3} 서해안의 한 염전. / 새벽 다섯 시, / 아직 어두운 바다 위로 / *첫 바람*이 붑니다. ↘',['긴 원고는 첫 문장을 가장 낮게 — 올라갈 여유를 남기기','‘첫 바람’ 강세']],
+  [11,'// 염부는 / 바람의 방향부터 살핍니다. ↘ // 소금은 / 햇볕이 아니라 / *바람*이 만든다고 / 그는 말합니다. ↘',['대조 ‘햇볕이 아니라 / 바람이’','인용 전달은 담담하게']],
+  [24,'// 바닷물을 가둔 지 / *25일*. / 물은 조금씩 증발하고, / 바닥에는 / 하얀 결정이 / 꽃처럼 피어납니다. ↘',['숫자 또박또박','‘꽃처럼 피어납니다’는 소리를 둥글게']],
+  [38,'// {↓ -1음} 대파를 미는 소리가 / 염전에 / 길게 번^집니다. ↘',['한 음 내려 장면에 머물기','‘번:집니다’ 장음']],
+  [47,'// 하루에 거둘 수 있는 소금은 / 많아야 / *한 가마니 반*. ↘ // 비가 한 번 내리면, / {↓ -1음} 그동안의 수고는 / 다시 / 바다로 돌아갑니다. ↘',['‘많아야’ 뒤 쉼','후반 시작 — 음이 뜨지 않았는지 바늘 확인']],
+  [62,'// 그래도 / 그는 / 매일 새벽 / 같은 자리에 섭니다. ↘',['짧은 문장 — 끊어서 무게','‘섭니다’ 125Hz']],
+  [70,'// {또박또박} “소금은 / 기다릴 줄 아는 사람한테만 / 와요.” ↘',['인용은 한 음 밝게, 그러나 짧게','따옴표 끝 쉼 1초']],
+  [79,'// 오늘 우리 식탁에 오른 / 한 줌의 소금. ↘ // 그 안에는 / *25일의 바람*과 / 한 사람의 / {↓ -1음} 긴 기다림이 / 담겨 있습니다. ↘',['마지막 문장 — 첫 문장과 같은 높이로 시작','‘담겨 있습니다’ 2초 여운']]]},
+ {s:'d23',title:'행사 사회 · 연말 시상식',pen:'실전 · 밝지만 가볍지 않게',genre:'lively',len:44,
+  meta:[['목표 톤','행사 사회자, 밝고 정돈된'],['실전','박수 자리 쉼까지 포함']],end:'박수가 끝날 때까지 기다리는 여유',
+  segs:[
+  [0,'{↑ +2음} 여러분, / 반갑습니다! ↘ // {기준 C3} 한 해를 마무리하는 / *연말 시상식*에 / 오신 것을 환영합니다. ↘',['첫 인사는 +2음으로 밝게, 바로 130Hz로 내려 정돈','‘환영합니다’ 뒤 박수 쉼 2초']],
+  [11,'// 올 한 해, / 각자의 자리에서 / *묵묵히* 애써 주신 분들께 / 먼저 / 큰 박수 부탁드립니다. ↘',['‘묵묵히’ 강세 — 진심은 속도로','‘큰 박수’에서 손짓하듯 밝게']],
+  [23,'// 그럼, / 첫 번째 상을 / 시상하겠습니다. ↘ // {또박또박} *올해의 신인상*. ↘',['‘그럼’ 뒤 쉼으로 전환','상 이름은 또박또박, 앞뒤 쉼']],
+  [33,'// {↑ +2음} 수상자는요, / {↓ -1음} … // *영업 2팀*, / 축하드립니다! ↘',['‘수상자는요’ 뒤 긴장 쉼 1.5초','발표는 또렷하게, 축하는 밝게 — 그래도 155Hz 안']]]},
+ {s:'d24',title:'오디오북 장편 · 기차의 마지막 칸',pen:'지구력 · 75초 긴 호흡 낭독',genre:'calm',len:76,
+  meta:[['목표 톤','장편 소설 낭독'],['호흡','//에서만 숨, 후반에도 어미 끝까지']],end:'끝까지 같은 숨결로',
+  segs:[
+  [0,'{기준 C3} 막차는 / 언제나 / 조금 늦게 왔다. ↘ // 그날도 / 나는 / 마지막 칸에 올라탔다. ↘',['장편 첫 문장 — 낮고 담담하게','소설 어미 ‘-었다’를 흘리지 않기']],
+  [11,'// 마지막 칸에는 / 늘 같은 사람들이 있었다. ↘ // 창가 쪽 노인, / 이어폰을 낀 학생, / 그리고 / *빨간 목도리*를 두른 여자. ↘',['인물 나열은 같은 높이','‘빨간 목도리’ 강세 — 이야기의 열쇠']],
+  [26,'// 우리는 / 이름도 모르면서 / 매일 밤 / 서로의 *얼굴*을 확인했다. ↘ // 누가 없으면, / {↓ -1음} 괜히 / 마음이 쓰였다. ↘',['‘이름도 모르면서’ 뒤 쉼','‘괜히’에서 소리를 작게']],
+  [41,'// 어느 겨울밤, / 빨간 목도리가 / 보이지 않았다. ↘',['짧은 문장 — 끊어서 긴장','후반 시작, 바늘이 뜨지 않았는지 확인']],
+  [49,'// 다음 날도, / 그다음 날도. ↘ // 나는 / 그녀가 늘 앉던 자리를 / 오래 / 바라보았다. ↘',['반복은 점점 느리게','‘오래’ 뒤 긴 쉼']],
+  [61,'// 일주일 뒤, / 그 자리에는 / 작은 쪽지 하나가 / *놓여* 있었다. ↘ // {↓ -1음} “그동안 / 따뜻했어요.” ↘',['쪽지 문장은 한 음 낮게, 속삭이듯','마지막 2초 여운']]]},
+ {s:'d25',title:'제품 소개 · 접이식 의자',pen:'실전 · 정보와 매력을 같이',genre:'lively',len:40,
+  meta:[['목표 톤','신뢰 가는 제품 소개 영상'],['실전','숫자는 또박또박, 장점은 밝게']],end:'카메라 보며 끝까지 미소',
+  segs:[
+  [0,'{기준 C3} 캠핑 갈 때마다 / 의자 때문에 / *트렁크*가 꽉 차셨죠? ↗',['공감 질문 — 가볍게 ↗','‘트렁크’ 강세']],
+  [7,'// {↓ -1음} 이 의자는 / 접으면 / *생수병 하나* 크기입니다. ↘',['답은 한 음 낮게, 자신 있게','비유 ‘생수병 하나’ 또박또박']],
+  [15,'// 무게는 / {또박또박} *9백 그램*. / 그런데도 / 최대 / *120킬로그램*까지 / 버팁니다. ↘',['숫자 단위까지 정확히','‘그런데도’ 뒤 쉼으로 반전']],
+  [26,'// {빠르게} 펴는 데 10초, / 접는 데 10초. // {↑ +2음} 이제 / 캠핑은 / *가볍게* 떠나세요. ↘',['리듬 있게 빠르게 → // 멈춤','마지막 카피는 밝게, 끝은 내려 닫기']]]},
+ {s:'d26',title:'뉴스 3꼭지 · 저녁 종합',pen:'지구력 · 꼭지 전환을 쉼으로',genre:'calm',len:72,
+  meta:[['목표 톤','저녁 종합 뉴스 앵커'],['전환','꼭지 사이 // 1초, 첫 음은 다시 130Hz']],end:'세 꼭지 모두 같은 무게로',
+  segs:[
+  [0,'{기준 C3} 저녁 뉴스입니다. ↘ // 오늘 아침 / 도심을 지나는 지하철 *한 노선*이 / 신호 장애로 / 30분가량 / 운행이 지연됐습니다. ↘',['첫 꼭지 — 130Hz에서 시작','‘30분가량’ 숫자 또박또박']],
+  [12,'// 출근길 승객들이 / 한때 큰 불편을 겪었고, / 운영사는 / *정확한 원인*을 / 조사하고 있습니다. ↘',['나열은 같은 높이','‘조사하고 있습니다’ 125Hz 착지']],
+  [24,'// 다음 소식입니다. ↘ // 올해 수능 성적이 / 내일 / 수험생들에게 / *통지*됩니다. ↘',['‘다음 소식입니다’ 뒤 1초 — 새 꼭지는 첫 음 다시 130Hz','‘통지됩니다’ 또박또박']],
+  [35,'// 교육 당국은 / 올해 시험이 / 지난해보다 / {또박또박} *다소 어려웠다*고 / 분석했습니다. ↘',['‘다소 어려웠다’ 강세','끝 문장 단단하게']],
+  [46,'// 끝으로, / 날씨입니다. ↘ // 내일은 / 전국이 대체로 맑겠지만, / 아침 기온이 / *영하 10도* 안팎까지 / 떨어지겠습니다. ↘',['마지막 꼭지 — 후반이라 음이 뜨기 쉬운 지점','‘영하 10도’ 또박또박']],
+  [60,'// {↓ -1음} 저녁 뉴스, / 여기까지 전해 드렸습니다. ↘ // 편안한 밤 보내십시오. ↘',['클로징은 한 음 낮게','마지막 인사 2초 여운']]]},
+ {s:'d27',title:'유튜브 인트로 · 채널 오프닝',pen:'실전 · 내 목소리로 첫인상',genre:'lively',len:30,
+  meta:[['목표 톤','밝고 신뢰 가는 크리에이터'],['실전','빠른 인사 → 차분한 소개']],end:'카메라 렌즈를 사람 눈처럼',
+  segs:[
+  [0,'{↑ +2음} 안녕하세요! ↘ // {기준 C3} 매일 *5분*, / 말하기를 바꾸는 채널입니다. ↘',['인사만 밝게 +2음, 소개는 130Hz','‘5분’ 강세']],
+  [7,'// 오늘은 / {↑ +2음} 첫마디에서 / 신뢰를 얻는 법, / 딱 *하나*만 / 알려 드릴게요. ↗',['‘딱 하나만’ 끊어서','예고는 살짝 ↗ — 궁금하게']],
+  [16,'// {↓ -1음} 정답은요, / … // *첫 음을 낮게*. ↘',['‘정답은요’ 뒤 긴장 쉼 1초','정답은 한 음 낮게 또박또박']],
+  [23,'// 왜 그런지, / 지금부터 / 같이 해 보죠. ↘',['마무리는 경쾌하게','끝은 짧게 딱']]]},
+ {s:'d28',title:'종합 낭독 · 다큐에서 강의로',pen:'4주차 종합 · 장르 전환',genre:'calm',len:50,
+  meta:[['목표 톤','다큐 → 강의로 톤 전환'],['통과 기준','점수 80점 이상']],end:'4주차 마무리 — 다음은 최종 평가',
+  segs:[
+  [0,'{기준 C3} 인류가 처음 / 불을 다룬 것은 / 약 *100만 년* 전으로 / 추정됩니다. ↘',['다큐 톤 — 낮고 단단하게','숫자 또박또박']],
+  [10,'// 불은 / 음식을 익히고, / 밤을 밝히고, / 사람들을 / *한자리에* 모았습니다. ↘',['나열 같은 높이, 마지막만 내리기','‘한자리에’ 강세']],
+  [21,'// {↑ +2음} 그런데 여러분, ↗ // 불 앞에 모인 사람들은 / {↑ +2음} 무엇을 했을까요? ↗',['여기서 강의 톤으로 전환 — 미소, 눈 맞춤','질문 ↗ 두 번, 높이를 조금 다르게']],
+  [31,'// {↓ -1음} 바로, / *이야기*를 했습니다. ↘',['답은 한 음 낮게, 쉼 뒤에','‘이야기’ 강세']],
+  [37,'// 오늘 우리가 / 목소리를 다듬는 이유도 / 결국 / {또박또박} *누군가에게 이야기를 전하기* 위해서입니다. ↘',['마지막 문장 — 다큐의 무게와 강의의 온기를 함께','끝음 125Hz, 여운 2초']]]}
+];
+/* exercises */
+const B2=123.47,C3=130.81,D3=146.83,E3=164.81;
+const EX={
+ hiss:s=>({nm:'“스~” 길게 내쉬기',how:`코로 조용히 들이쉬고, 윗배 힘 뺀 채 “스~” 바람 소리만 ${s}초 내쉬기`,tip:'아랫배만 10~20% 가볍게. 목소리 말고 바람만',type:'hiss',sec:s}),
+ hut:()=>({nm:'허, 헛 × 3회',how:'한숨 끝에서 “허, 헛” 가볍게 끊어 내기 — 짧게 3번',tip:'작게! 목으로 크게 하지 않기. 성대가 살짝 붙는 감각',type:'bursts',n:3}),
+ jaw:s=>({nm:'턱 1cm 당기고 “아~”',how:`어깨 툭, 턱 1cm 당긴 채 편한 높이로 “아~” ${s}초 (115~155Hz)`,tip:'손으로 턱 밑 만져 말랑한지 확인',type:'sustain',sec:s,lo:115,hi:155}),
+ ladder3:()=>({nm:'허밍 계단 도-레-도',how:'입 다물고 “음~”으로 C3 → D3 → C3, 한 칸씩 1.2초 머물기',tip:'코와 입술이 간질간질하면 공명이 앞으로 온 것',type:'ladder',seq:[C3,D3,C3]}),
+ ladder5:()=>({nm:'허밍 계단 도-레-미-레-도',how:'“음~” C3 → D3 → E3 → D3 → C3, 한 칸씩 1.2초',tip:'올라갈 때 턱이 들리지 않게',type:'ladder',seq:[C3,D3,E3,D3,C3]}),
+ ladderLow:()=>({nm:'낮은 계단 시-도-레-미',how:'“음~” B2 → C3 → D3 → E3, 한 칸씩 1.2초',tip:'B2에서 가슴 울림을 먼저 확인',type:'ladder',seq:[B2,C3,D3,E3]}),
+ vowel:s=>({nm:`긴 모음 “아~” ${s}초`,how:`한 번의 숨으로 “아~”를 ${s}초, 115~155Hz 안에서 흔들림 없이`,tip:'소리를 앞으로 — 입 앞 30cm에 던진다는 느낌',type:'sustain',sec:s,lo:115,hi:155}),
+ endDown:n=>({nm:`끝음 내리기 × ${n}`,how:`“그렇습니다~” 하고 마지막 음을 125Hz까지 내려 닫기, ${n}번`,tip:'끝을 흘리지 말고 단단하게 착지',type:'endlow',n}),
+ trill:(n,sm)=>({nm:`립트릴 사이렌 × ${n}`,how:`입술을 “브르르~” 떨면서 아래→위→아래로 미끄러지기 (폭 ${sm}반음 이상)`,tip:'볼에 손가락 대고 하면 쉬워진다',type:'glide',n,semis:sm}),
+ tongue:n=>({nm:`혀 떨기 사이렌 × ${n}`,how:'혀끝을 “르르르~” 떨며 낮은 음에서 높은 음으로 올렸다 내리기',tip:'목에 힘이 들어가면 폭을 줄여서',type:'glide',n,semis:5}),
+ sigh:n=>({nm:`하품-한숨 × ${n}`,how:'하품하듯 목을 열고 “하아~” 위에서 아래로 쭉 내려오기',tip:'목 안이 넓어지는 감각 — 아나운서 공명의 기본',type:'glide',n,semis:5,dir:'down'}),
+ stac:n=>({nm:`스타카토 “하!” × ${n}`,how:`배꼽에서 “하! 하! 하!” 짧게 끊어 ${n}번`,tip:'윗배는 말랑, 아랫배만 톡',type:'bursts',n})
+};
+const WEEKS=[
+ {nm:'1주차 · 호흡과 중심음',goal:'중심 음높이 125~135Hz에 머물기',pass:{md:[122,140],inR:70},pool:[()=>EX.ladder3(),()=>EX.vowel(8),()=>EX.endDown(3)]},
+ {nm:'2주차 · 공명과 발음',goal:'소리를 앞으로, 115~155Hz 안 80% 이상',pass:{inR:80},pool:[()=>EX.trill(3,5),()=>EX.ladder5(),()=>EX.stac(8),()=>EX.tongue(3)]},
+ {nm:'3주차 · 억양과 완급',goal:'구절 끝음 평균 130Hz 이하',pass:{em:130},pool:[()=>EX.trill(3,7),()=>EX.sigh(3),()=>EX.ladderLow(),()=>EX.endDown(5)]},
+ {nm:'4주차 · 지구력과 실전',goal:'점수 80점 이상을 장르 바꿔 가며',pass:{score:80},pool:[()=>EX.vowel(15),()=>EX.stac(12),()=>EX.trill(5,7),()=>EX.endDown(5),()=>EX.ladder5()]},
+ {nm:'최종 평가',goal:'Day 1과 같은 원고로 비교, 점수 85점 이상',pass:{score:85},pool:[()=>EX.trill(3,7),()=>EX.ladder5(),()=>EX.vowel(15),()=>EX.endDown(5)]}
+];
+const PLAN=['PDF 원고 3트랙 · 첫 기준 녹음','뉴스 단신','다큐 내레이션','강의 오프닝','광고 내레이션','오디오북 낭독','1주차 종합 · 주간 뉴스',
+ '라디오 오프닝','지명·숫자 날씨','자연 다큐','영어 섞인 강의','동화 낭독','교통 정보','2주차 종합 · 뉴스 리포트',
+ '질문형 강의','릴스 훅 3초','인터뷰 질문','브랜드 광고','시 낭독','스포츠 하이라이트','3주차 종합 · 강의 오프닝',
+ '긴 다큐 90초','행사 사회','오디오북 장편','제품 소개 영상','뉴스 3꼭지','유튜브 인트로','4주차 종합',
+ '최종 평가 1 · Day 1 Track 1 다시','최종 평가 2 · Day 1 전 트랙 다시'];
+const weekOf=d=>d>=29?4:Math.min(3,Math.floor((d-1)/7));
+function scriptsOf(d){
+  if(d==1||d==30)return {list:PDF,ready:true};
+  if(d==29)return {list:[PDF[0]],ready:true};
+  return {list:[W[d-2]],ready:true};
+}
+function dayPlan(d){
+  const wk=weekOf(d),pool=WEEKS[wk].pool,k=(d-1)%pool.length,lvl=Math.floor((d-1)/7);
+  const muscle=[0,1,2].map(i=>pool[(k+i)%pool.length]());
+  return {wk,warm:[EX.hiss(Math.min(12,5+Math.floor((d-1)/3))),EX.hut(),EX.jaw(3+lvl)],holdSec:Math.min(7,3+lvl),muscle,sc:scriptsOf(d)};
+}
+const TONES=[['기준 C3',C3,'낮은 도 · 130Hz'],['끝음',125,'문장 닫기 · 125Hz'],['↓ -1음',B2,'B2 · 123Hz'],['↑ +2음',D3,'D3 · 147Hz']];
+const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],SOL=['도','도#','레','레#','미','파','파#','솔','솔#','라','라#','시'];
+const STEPS=[['warm','몸 풀기'],['tune','음 잡기'],['muscle','성대 훈련'],['read','원고 낭독'],['result','결과']];
+
+/* ================= utils ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('vt2.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('vt2.'+k,JSON.stringify(v))}catch(e){}}};
+const nowD=new Date(),today=nowD.getFullYear()+'-'+(nowD.getMonth()+1)+'-'+nowD.getDate();
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const noteOf=f=>{const m=Math.round(69+12*Math.log2(f/440));return NOTES[m%12]+(Math.floor(m/12)-1)+' · '+SOL[m%12]};
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+function mark(src){
+  return src.split(/(\{[^}]+\}|\/\/|\/|↗|↘|\*[^*]+\*|!(?=\S)[^!]*?[^\s!]!|_[^_]+_)/).map(p=>{
+    if(!p)return '';const lg=s=>s.replace(/(.)\^/g,'<span class="lg">$1</span>');
+    if(p=='//')return '<span class="br">//</span>';if(p=='/')return '<span class="sp">/</span>';
+    if(p=='↗')return '<span class="up">↗</span>';if(p=='↘')return '<span class="dn">↘</span>';
+    if(p[0]=='{')return '<span class="bk">['+p.slice(1,-1)+']</span>';
+    if(p[0]=='*'&&p.length>2)return '<span class="em">'+lg(p.slice(1,-1))+'</span>';
+    if(p[0]=='!'&&p.length>2&&p[1]!=' '&&p.at(-1)=='!')return '<span class="em ul">'+lg(p.slice(1,-1))+'</span>';
+    if(p[0]=='_'&&p.length>2)return '<span class="ul">'+lg(p.slice(1,-1))+'</span>';
+    return lg(p);}).join('');
+}
+let C={};
+function col(v){const d=document.createElement('i');d.style.color=v;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c}
+function colors(){C={ink:col('var(--ink)'),mute:col('var(--mute)'),red:col('var(--red)'),blue:col('var(--blue)'),line:col('var(--line)')}}
+colors();
+const themeMO=new MutationObserver(colors);themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',colors);
+
+/* ================= state ================= */
+let day=store.get('day',1),plan=dayPlan(day),step=0,flow=false;
+let prog=store.get('prog',{});   // prog[day]={warm,tune,muscle,read:[...]}
+let takes=store.get('takes',[]),audioOf={},shown=null;
+const P=()=>prog[day]||(prog[day]={});
+const saveProg=()=>store.set('prog',prog);
+const dayDone=d=>!!(prog[d]&&prog[d].read&&prog[d].read.length);
+
+/* ================= navigation ================= */
+function renderNav(){
+  const p=P(),d=[p.warm,p.tune,p.muscle,p.read&&p.read.length,p.read&&p.read.length];
+  $('#steps').innerHTML=STEPS.map((s,i)=>`<button id="st-${s[0]}" data-i="${i}" class="${d[i]?'done':''}" ${i==step&&!/plan|home/.test(document.body.dataset.step)?'aria-current="step"':''}><i>${d[i]?'✓':i+1}</i>${s[1]}</button>`).join('');
+  $('#dnum').textContent=day;$('#dtheme').textContent=WEEKS[plan.wk].nm.split(' · ')[1]+' · '+PLAN[day-1].split(' · ')[0];
+  if(document.body.dataset.step=='home'){const f=frontier();$('#where').textContent='진행판';$('#prev').disabled=true;$('#next').textContent='Day '+f+' 수업 시작 →';return}
+  $('#where').textContent='Day '+day+' · '+(step+1)+' / 5 · '+STEPS[step][1];
+  $('#prev').disabled=false;$('#prev').textContent=step==0?'← 진행판':'← 이전';$('#next').textContent=step<4?'다음: '+STEPS[step+1][1]+' →':'진행판으로 →';
+}
+function go(i,auto){
+  i=Math.max(0,Math.min(4,i));
+  if(recOn)stopRec(true);
+  toneOff();tStop();step=i;
+  const id=STEPS[i][0];document.body.dataset.step=id;
+  $('#s-ex').hidden=!(id=='warm'||id=='muscle');$('#s-tune').hidden=id!='tune';$('#s-read').hidden=id!='read';$('#s-result').hidden=id!='result';$('#s-plan').hidden=true;$('#s-home').hidden=true;
+  if(id=='warm'||id=='muscle')startEx(id,auto);
+  if(id=='tune'){holdS=0;showLive(liveHz)}
+  if(id=='read')renderRead();
+  if(id=='result')renderResult();
+  $('#stage').scrollTop=0;renderNav();
+}
+function setDay(d){day=Math.max(1,Math.min(30,d));store.set('day',day);plan=dayPlan(day);si=0;flow=false;go(0)}
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){flow=false;go(+b.dataset.i)}});
+$('#prev').addEventListener('click',()=>{flow=false;if(step==0)showHome();else go(step-1)});
+$('#next').addEventListener('click',()=>{if(document.body.dataset.step=='home')startToday();else if(step<4)go(step+1,flow);else dayEnd()});
+$('#daybtn').addEventListener('click',()=>{if(document.body.dataset.step=='home'){go(step)}else showHome()});
+function dayEnd(){const d=day,n=starsOf(d);if(d<30){day=d+1;store.set('day',day);plan=dayPlan(day);si=0}flow=false;
+  showHome(n?`Day ${d} 칸 완료 · ${'★'.repeat(n)+'☆'.repeat(3-n)} · 말이 Day ${frontier()}로 이동했습니다`:'')}
+async function startToday(){ensureDir();const f=frontier();if(day!=f){day=f;store.set('day',day);plan=dayPlan(day);si=0}go(0);await startFlow()}
+function showHome(toast){
+  if(recOn)stopRec(true);tStop();toneOff();document.body.dataset.step='home';['ex','tune','read','result','plan'].forEach(s=>$('#s-'+s).hidden=true);$('#s-home').hidden=false;
+  const fr=frontier(),xp=xpOf(),ri=RANKS.reduce((a,r,i)=>xp>=r[0]?i:a,0),nx=RANKS[ri+1],wk=WEEKS[weekOf(fr)],gate=GATES.find(g=>g>=fr);
+  let stars=0;for(let d=1;d<=30;d++)stars+=starsOf(d);
+  const allDone=prog[30]?.read?.length;
+  $('#toast').innerHTML=toast?`<div class="toast">${esc(toast)}</div>`:'';
+  $('#hpos').innerHTML=`<div class="k">지금 내 위치</div><div class="d">Day ${fr}<span>${wk.nm}</span></div><div class="t">${esc(PLAN[fr-1])}</div>
+    <div class="g">${allDone?'30일 완주. 칸을 골라 약한 곳을 다시 깨거나 최종 평가를 다시 볼 수 있습니다.':gate==fr?'오늘이 관문 칸 — '+wk.goal+'을 넘으면 다음 주차로':'다음 관문 Day '+gate+'까지 '+(gate-fr)+'칸 · 관문 조건: '+wk.goal}</div>
+    <button class="btn main big" id="hgo">▶ Day ${fr} 수업 시작 <kbd>Space</kbd></button>
+    <div class="lvrow"><b>${RANKS[ri][1]}</b><span>${xp} XP${nx?' · 다음 등급 「'+nx[1]+'」까지 '+(nx[0]-xp)+' XP':' · 최고 등급'}</span><span>별 ${stars} / 90</span><span>연속 ${streak()}일</span></div>
+    <div class="fsrow" id="fsrow"></div>
+    <div class="xp"><i style="width:${nx?Math.round((xp-RANKS[ri][0])/(nx[0]-RANKS[ri][0])*100):100}%"></i></div>`;
+  fsUI();$('#hgo').addEventListener('click',startToday);
+  const p=prog[fr]||{},r=p.read||[],best=r.length?Math.max(...r.map(x=>x.score)):0;
+  const qs=[[p.warm,'몸 풀기 3종 목소리로 통과','+10'],[p.tune,'음 잡기 · 가운데 '+dayPlan(fr).holdSec+'초 버티기','+10'],[p.muscle,'성대 훈련 3종 통과','+15'],[r.length,'원고 녹음하며 끝까지 읽기 ★','+30'],[best>=70,'70점 이상 ★','+10'],[r.some(x=>x.pass),'주차 기준 통과 ★ · '+wk.goal,'+10']];
+  $('#hquest').innerHTML=qs.map(x=>`<li class="${x[0]?'ok':''}"><i>${x[0]?'✓':''}</i>${x[1]}<em>${x[2]} XP</em></li>`).join('');
+  const rq=reviewQuests().slice(0,4);
+  $('#hrev').innerHTML=rq.length?rq.map(q=>`<button data-d="${q.d}" data-si="${q.si}"><b>Day ${q.d} · ${esc(scriptsOf(q.d).list[q.si]?.title||PLAN[q.d-1])}</b>`+
+    (q.key=='skip'?`<span>건너뛴 칸 — 아직 녹음이 없습니다</span><em>목표: 끝까지 읽고 별 1개</em>`:q.key=='pass'?`<span>지난번 ${q.st.score}점 · 주차 기준 미달</span><em>목표: ${WEEKS[weekOf(q.d)].goal}</em>`:`<span>지난번 지적: ${ISS[q.key].nm}</span><em>목표: ${ISS[q.key].goal(q.st)}</em>`)+`</button>`).join('')
+    :'<p class="msg">아직 복습할 곳이 없습니다. 녹음이 쌓이면 약했던 부분이 여기에 퀘스트로 뜹니다. 깨면 +25 XP.</p>';
+  const rec=takes.filter(k=>k.day&&k.st).slice(0,3),d1=takes.filter(k=>k.day==1&&k.st).slice(-1)[0];
+  if(!rec.length)$('#hmet').innerHTML='<p class="msg" style="grid-column:1/-1">Day 1 첫 녹음을 하면 지금 수준과 목표 사이 거리가 여기에 나옵니다.</p>';
+  else{const m=f=>{const v=rec.map(k=>f(k.st)).filter(v=>v);return v.length?Math.round(v.reduce((a,b)=>a+b)/v.length):0},md=m(s=>s.md),em=m(s=>s.em),ir=m(s=>s.inR),sc=m(s=>s.score);
+    const cl=v=>Math.max(0,Math.min(1,v)),it=[[md?md+'Hz':'—','중심 음높이 · 목표 130Hz',md?cl(1-Math.abs(md-130)/20):0,d1?.st.md+'Hz'],[em?em+'Hz':'—','구절 끝음 · 목표 125Hz',em?cl((145-em)/20):0,(d1?.st.em||'—')+'Hz'],[ir+'%','편안한 구간 · 목표 85%',cl(ir/85),d1?.st.inR+'%'],[sc+'점','점수 · 최종 목표 85점',cl(sc/85),d1?.st.score+'점']];
+    $('#hmet').innerHTML=it.map(x=>`<div class="${x[2]<.7?'lo':''}"><b>${x[0]}</b><div class="bar2"><i style="width:${Math.round(x[2]*100)}%"></i></div><span>${x[1]}</span>${d1?`<span>Day 1: ${x[3]}</span>`:''}</div>`).join('')}
+  const rows=[[1,7],[8,14],[15,21],[22,28],[29,30]];
+  $('#board').innerHTML=rows.map((rw,ri2)=>{const w=WEEKS[weekOf(rw[0])];let t='';for(let d=rw[0];d<=rw[1];d++){const n=starsOf(d),g=GATES.includes(d);
+      t+=`<button class="tile ${n?'done':''} ${g?'gate':''} ${g&&n==3?'clear':''} ${d>fr?'future':''} ${d==fr?'here':''}" data-d="${d}" aria-label="Day ${d} ${esc(PLAN[d-1])} 별 ${n}개">${d==fr?'<span class="pawn">나</span>':''}<b>${d}</b><small>${esc(PLAN[d-1].split(' · ').pop())}</small><span class="sr">${starTx(n)}</span></button>`}
+    return `<div class="brow ${ri2%2?'rev':''}"><p><b>${w.nm.split(' · ')[0]}</b>${w.nm.split(' · ')[1]||''}</p><div class="tiles">${t}</div></div>`}).join('');
+  $('#stage').scrollTop=0;renderNav();
+}
+$('#board').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)setDay(+b.dataset.d)});
+$('#hrev').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;day=d;store.set('day',day);plan=dayPlan(day);si=+b.dataset.si;flow=false;go(3)});
+function showPlan(){
+  if(recOn)stopRec(true);tStop();document.body.dataset.step='plan';['ex','tune','read','result'].forEach(s=>$('#s-'+s).hidden=true);$('#s-plan').hidden=false;
+  let h='';for(let d=1;d<=30;d++){const wk=weekOf(d);if(d==1||(d<=29&&(d-1)%7==0)||d==29)h+=`<div class="wk"><b>${WEEKS[wk].nm}</b><span>통과 기준: ${WEEKS[wk].goal}</span></div>`;
+    const last=(prog[d]?.read||[]).slice(-1)[0];
+    h+=`<button class="dc ${dayDone(d)?'done':''}" data-d="${d}" aria-current="${d==day}"><b>Day ${d}</b><span>${PLAN[d-1]}</span><small>${last?'최근 '+last.score+'점':scriptsOf(d).ready?'':'원고 준비 중 · 복습 원고로 진행'}</small></button>`}
+  $('#plan').innerHTML=h;renderNav();
+}
+$('#plan').addEventListener('click',e=>{const b=e.target.closest('.dc');if(b)setDay(+b.dataset.d)});
+
+/* ================= gauges ================= */
+function buildGauge(svg,ticks,labels,zones){
+  const cx=200,cy=210,R=170,pt=(u,r)=>{const a=(u*120-150)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  const arc=(u0,u1,r)=>{const [x0,y0]=pt(u0,r),[x1,y1]=pt(u1,r);return `M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`};
+  let h=`<path d="${arc(0,1,R-30)}" stroke="var(--line)" stroke-width="26" fill="none"/>`;
+  zones.forEach(z=>h+=`<path d="${arc(z[0],z[1],R-30)}" stroke="${z[2]}" stroke-width="26" fill="none"/>`);
+  ticks.forEach(t=>{const [x0,y0]=pt(t[0],R-(t[1]?20:10)),[x1,y1]=pt(t[0],R);h+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="var(--mute)" stroke-width="${t[1]?3:1.5}"/>`});
+  labels.forEach(l=>{const [x,y]=pt(l[0],R+16);h+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="${l[2]||14}" fill="var(--mute)">${l[1]}</text>`});
+  h+=`<g class="ndl" style="transition:transform .08s linear"><line x1="200" y1="210" x2="200" y2="${210-R+6}" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/><circle cx="200" cy="210" r="12" fill="var(--red)"/></g>`;
+  svg.innerHTML=h;
+}
+function setNeedle(svg,u,on){const n=svg.querySelector('.ndl');n.setAttribute('transform',`rotate(${(Math.max(0,Math.min(1,u))-.5)*120} 200 210)`);n.style.opacity=on?1:.25}
+{const t=[];for(let c=-50;c<=50;c+=5)t.push([(c+50)/100,c%25==0]);buildGauge($('#gauge'),t,[[0,'낮음'],[.5,'목표'],[1,'높음']],[[.25,.75,'var(--blue)']])}
+const HLO=100,HHI=170,hu=f=>(f-HLO)/(HHI-HLO);
+{const t=[];for(let f=100;f<=170;f+=5)t.push([hu(f),f==130]);buildGauge($('#dgauge'),t,[[hu(100),'100',22],[hu(130),'130',26],[hu(170),'170',22]],[[hu(115),hu(155),'light-dark(#c9d8ff,#2c3f6b)'],[hu(125),hu(135),'var(--blue)']])}
+
+/* ================= audio engine ================= */
+const AC=window.AudioContext||window.webkitAudioContext;
+let ac=null,mic=null,target=0,hist=[],recent=[],holdS=0,lastT=performance.now(),liveHz=0,liveR=0;
+let tuneLock=0,gate=.008,calib=null,vrun=null,erun=null,wake=null;
+let recOn=false,mr=null,chunks=[],recCurve=[],recT0=0,osc=null,gain=null,toneOn=false;
+function yinFrame(x,sr){
+  const Wn=1024,maxT=Math.min(Math.floor(sr/65),x.length-Wn-1),minT=Math.floor(sr/320),d=new Float32Array(maxT+1);
+  for(let t=1;t<=maxT;t++){let s=0;for(let i=0;i<Wn;i++){const v=x[i]-x[i+t];s+=v*v}d[t]=s}
+  let r=0;for(let t=1;t<=maxT;t++){r+=d[t];d[t]=d[t]*t/(r||1)}
+  for(let t=minT;t<maxT;t++){if(d[t]<.15){while(t+1<maxT&&d[t+1]<d[t])t++;const a=d[t-1],b=d[t],c=d[t+1],den=a+c-2*b;return sr/(den?t+(a-c)/(2*den):t)}}
+  return 0;
+}
+function msg(t,err){$$('[data-msg]').forEach(m=>{m.textContent=t;m.classList.toggle('err',!!err)})}
+async function micOn(){
+  if(mic)return mic;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('이 화면에서는 마이크를 쓸 수 없습니다. Dock의 발성훈련 앱으로 여세요.',1);return null}
+  try{
+    ac=ac||new AC();ac.resume();
+    const dev=devPick;const ao={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+    let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:dev?{...ao,deviceId:{exact:dev}}:ao})}catch(e){if(!dev||e.name=='NotAllowedError')throw e;devPick='';store.set('dev','');stream=await navigator.mediaDevices.getUserMedia({audio:ao})}
+    listDevs();
+    ac=ac||new AC();await ac.resume();
+    const src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=2048;src.connect(an);
+    mic={stream,an,buf:new Float32Array(2048)};calib=[];
+    $$('#micbtn,#micbtn2,#micbtn3,#micbtn4').forEach(b=>b.innerHTML='마이크 끄기 <kbd>M</kbd>');
+    const lb=stream.getAudioTracks()[0]?.label;msg((lb?'입력: '+lb+' · ':'')+'주변 소음 재는 중… 1초만 조용히');
+    try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+    await new Promise(r=>setTimeout(r,1000));
+    return mic;
+  }catch(e){msg('마이크 권한이 막혔습니다. 창 주소 왼쪽 아이콘에서 마이크를 허용하세요.',1);return null}
+}
+function micOff(){
+  if(recOn)stopRec(true);if(!mic)return;flow=false;
+  mic.stream.getTracks().forEach(t=>t.stop());mic=null;liveHz=0;recent=[];vrun=erun=null;
+  try{wake?.release()}catch(e){}wake=null;
+  $$('#micbtn,#micbtn2,#micbtn3,#micbtn4').forEach(b=>b.innerHTML='● 마이크 켜기 <kbd>M</kbd>');msg('마이크 꺼짐');showLive(0);
+}
+document.addEventListener('visibilitychange',async()=>{if(mic&&document.visibilityState=='visible'){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
+$$('#micbtn,#micbtn2,#micbtn3,#micbtn4').forEach(b=>b.addEventListener('click',()=>mic?micOff():micOn()));
+let devPick=store.get('dev','');
+async function listDevs(){
+  if(!navigator.mediaDevices?.enumerateDevices)return;
+  let ds=[];try{ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='audioinput'&&d.deviceId!='default'&&d.deviceId!='communications')}catch(e){return}
+  const cur=devPick;
+  $$('.devsel').forEach(sel=>{
+    sel.innerHTML='<option value="">기본 마이크 (시스템 설정)</option>'+ds.map((d,i)=>'<option value="'+d.deviceId+'">'+(d.label||'마이크 '+(i+1)).replace(/</g,'&lt;')+'</option>').join('');
+    sel.value=ds.some(d=>d.deviceId==cur)?cur:'';
+    if(!ds.some(d=>d.label))sel.title='마이크를 한 번 켜면 장치 이름이 보입니다';else sel.removeAttribute('title');
+  });
+}
+$$('.devsel').forEach(sel=>sel.addEventListener('change',async()=>{
+  devPick=sel.value;store.set('dev',sel.value);$$('.devsel').forEach(o=>o.value=sel.value);sel.blur();
+  if(mic){const keep=flow;if(recOn)stopRec(true);mic.stream.getTracks().forEach(t=>t.stop());mic=null;recent=[];vrun=erun=null;await micOn();flow=keep}
+}));
+navigator.mediaDevices?.addEventListener?.('devicechange',listDevs);listDevs();
+function sample(){
+  const b=mic.buf;mic.an.getFloatTimeDomainData(b);
+  let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];r=Math.sqrt(r/b.length);liveR=r;
+  $('#lvl').style.width=Math.max(0,Math.min(1,(20*Math.log10(r+1e-9)+60)/54))*100+'%';
+  if(calib){calib.push(r);if(calib.length>=45){gate=Math.max(.004,Math.min(.05,med(calib)*2.5));calib=null;msg('마이크 켜짐 · 소음 기준 맞춤')}return 0}
+  let f=r>gate?yinFrame(b,ac.sampleRate):0;
+  if(f<65||f>320)f=0;
+  if(f&&recent.length>=3){const m=med(recent);if(f>m*1.7&&f<m*2.3)f/=2;else if(f<m*.6&&f>m*.42)f*=2}
+  if(f){recent.push(f);if(recent.length>5)recent.shift();f=med(recent)}else recent=[];
+  return f;
+}
+/* voiced runs / energy runs → events */
+function runs(f,r,t){
+  if(f){if(!vrun)vrun={s:t,pts:[]};vrun.pts.push([t,f]);vrun.last=t}
+  else if(vrun&&t-vrun.last>.18){onVoicedEnd(vrun);vrun=null}
+  if(r>gate*1.6){if(!erun)erun={s:t};erun.last=t}
+  else if(erun&&t-erun.last>.12){onBurst(erun.last-erun.s);erun=null}
+}
+function onVoicedEnd(v){
+  const dur=v.last-v.s;if(dur<.35)return exEvent('vend',{v,dur});
+  const tail=v.pts.filter(x=>x[0]>=v.last-.2).map(x=>x[1]),hz=med(tail);
+  const el=$('#endhz');el.className='endhz hide-s '+(hz<=132?'good':'warn');
+  el.innerHTML=`<b>${Math.round(hz)}Hz ${hz<=132?'✓':'↓'}</b>${hz<=132?'방금 구절 끝음 · 잘 닫았다':'방금 구절 끝음 · 125Hz로 더 내려 닫기'}`;
+  exEvent('vend',{v,dur,endHz:hz});
+}
+function onBurst(dur){exEvent('burst',{dur})}
+function showLive(f){
+  const tg=TONES[target][1],c=f?1200*Math.log2(f/tg):0;
+  $('#read').className='read '+(!f?'':Math.abs(c)<=25?'in':'off');
+  $('#hz').textContent=f?Math.round(f)+'Hz':'—';
+  $('#note').textContent=f?noteOf(f)+' · '+TONES[target][0]+' 대비 '+(c>0?'+':'')+Math.round(c)+'센트':(mic?'입 다물고 “음~”':'마이크를 켜면 바늘이 움직입니다');
+  setNeedle($('#gauge'),(Math.max(-50,Math.min(50,c))+50)/100,!!f);
+  const hs=plan.holdSec;$('#holdbar').style.width=holdS/hs*100+'%';
+  $('#holdtx').textContent=holdS>=hs?'통과! 다음 단계로':`가운데(±25센트)에서 ${hs}초 버티기`;$('#holdsec').textContent=holdS.toFixed(1)+' / '+hs+'초';
+  setNeedle($('#dgauge'),hu(f||130),!!f);
+  $('#dread').className='dread '+(f?(f>=115&&f<=155?'in':'off'):'');
+  $('#dhz').textContent=f?Math.round(f)+'Hz':'—';
+  $('#dnote').textContent=!mic?'마이크 꺼짐':f?(f>155?'높다 — 한 음 내려놓기':f<115?'너무 낮다':f<=135?'최적 구간':'편안한 구간')+(recOn?' · 녹음 중':''):'듣는 중'+(recOn?' · 녹음 중':'');
+}
+function fitCv(c){const w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;if(c.width!=Math.round(w*r)||c.height!=Math.round(h*r)){c.width=w*r;c.height=h*r}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return [g,w,h]}
+function drawWave(){const c=$('#wave');if(!c.clientWidth||!mic)return;const [g,w,h]=fitCv(c),b=mic.buf;g.strokeStyle=C.ink;g.lineWidth=1.6;g.beginPath();
+  let s0=0;for(let i=1;i<b.length/2;i++)if(b[i-1]<0&&b[i]>=0){s0=i;break}
+  const n=1024;let pk=.02;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(b[s0+i]||0));
+  for(let i=0;i<n;i++){const x=i/n*w,y=h/2-(b[s0+i]||0)/pk*h*.42;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+function drawHist(c,span,y0,y1,labels,tg){
+  if(!c.clientWidth)return;const [g,w,h]=fitCv(c),now=performance.now()/1000,Y=v=>h-(v-y0)/(y1-y0)*h,X=t=>w-(now-t)/span*w;
+  g.globalAlpha=.14;g.fillStyle=C.blue;g.fillRect(0,Y(155),w,Y(115)-Y(155));g.globalAlpha=1;
+  g.setLineDash([5,4]);g.strokeStyle=C.red;g.beginPath();g.moveTo(0,Y(tg));g.lineTo(w,Y(tg));g.stroke();g.setLineDash([]);
+  if(labels){g.font='12px "Noto Sans KR",sans-serif';g.fillStyle=C.mute;[100,115,130,155,180].forEach(v=>g.fillText(v,4,Y(v)+4))}
+  g.strokeStyle=C.ink;g.lineWidth=2.5;g.beginPath();let pen=false;
+  hist.forEach(([t,f])=>{if(!f||t<now-span){pen=false;return}const x=X(t),y=Y(Math.max(y0,Math.min(y1,f)));pen?g.lineTo(x,y):g.moveTo(x,y);pen=true});g.stroke()}
+function toneOff(){if(osc){const g=gain,o=osc;g.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>{try{o.stop()}catch(e){}},300)}osc=null;toneOn=false;$('#reftone').setAttribute('aria-pressed','false')}
+function toneOnF(f){try{ac=ac||new AC();ac.resume();osc=ac.createOscillator();gain=ac.createGain();
+  osc.setPeriodicWave(ac.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.6,.35,.2,.1])));
+  osc.frequency.value=f;gain.gain.value=0;osc.connect(gain).connect(ac.destination);osc.start();gain.gain.setTargetAtTime(.18,ac.currentTime,.05);
+  toneOn=true;$('#reftone').setAttribute('aria-pressed','true')}catch(e){}}
+$('#reftone').addEventListener('click',()=>{const w=toneOn;toneOff();if(!w)toneOnF(TONES[target][1])});
+$('#targets').innerHTML=TONES.map((t,i)=>`<button id="tg-${i}" data-i="${i}" aria-pressed="${i==target}">${t[0]}<span>${t[2]}</span></button>`).join('');
+$('#targets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;target=+b.dataset.i;holdS=0;
+  $$('#targets button').forEach(x=>x.setAttribute('aria-pressed',x==b));if(toneOn){toneOff();toneOnF(TONES[target][1])}showLive(liveHz)});
+
+/* ================= exercise engine ================= */
+let exKind='warm',exs=[],ei=0,ex=null,passT=0;
+function startEx(kind,auto){
+  exKind=kind;exs=kind=='warm'?plan.warm:plan.muscle;ei=0;
+  $('#extitle').textContent=kind=='warm'?'몸 풀기 — 30초 세팅':'성대 근육 훈련';
+  $('#exsub').textContent=kind=='warm'?'호흡 → 성대 붙이기 → 턱 위치. 목소리로 통과하면 자동으로 넘어갑니다.':`오늘(${WEEKS[plan.wk].nm})의 훈련 ${exs.length}가지. 통과하면 자동으로 다음 훈련.`;
+  $('#startbox').querySelector('.row').hidden=!!(flow||mic&&auto);
+  initEx();
+}
+function initEx(){ex=exs[ei]?{...exs[ei],acc:0,cnt:0,li:0,lacc:0,pass:false}:null;passT=0;renderEx()}
+function renderEx(){
+  $('#exlist').innerHTML=exs.map((e,i)=>`<div class="exi ${i<ei?'ok':i==ei?'now':''}"><i>${i<ei?'✓':i+1}</i><div>${e.nm}<span>${e.type=='hiss'||e.type=='sustain'?e.sec+'초':e.type=='ladder'?e.seq.length+'칸':e.n+'회'}</span></div></div>`).join('');
+  if(!ex){$('#excur').className='excur pass';$('#excur').innerHTML=`<div class="nm">이 단계 끝</div><div class="how">${exKind=='warm'?'다음: 음 잡기':'다음: 원고 낭독'} — <kbd>Enter</kbd></div>`;return}
+  $('#excur').className='excur';
+  $('#excur').innerHTML=`<div class="nm">${ex.nm}</div><div class="how">${ex.how}</div>${ex.type=='ladder'?`<div class="ladder" id="lad">${ex.seq.map(f=>`<span>${noteOf(f).split(' · ')[0]} ${Math.round(f)}</span>`).join('')}</div>`:''}
+  <div class="pnum"><b id="exn"></b><span id="exhint"></span></div><div class="pbar"><i id="exbar"></i></div><div class="tip pen">${ex.tip}</div>`;
+  exProg();
+}
+function exProg(){
+  if(!ex)return;let p=0,n='';
+  if(ex.type=='hiss'||ex.type=='sustain'){p=ex.acc/ex.sec;n=ex.acc.toFixed(1)+' / '+ex.sec+'초'}
+  else if(ex.type=='ladder'){p=(ex.li+Math.min(1,ex.lacc/1.2))/ex.seq.length;n=Math.min(ex.li+1,ex.seq.length)+' / '+ex.seq.length+'칸';
+    $$('#lad span').forEach((s,i)=>s.className=i<ex.li?'ok':i==ex.li?'now':'')}
+  else{p=ex.cnt/ex.n;n=ex.cnt+' / '+ex.n+'회'}
+  $('#exbar').style.width=Math.min(1,p)*100+'%';$('#exn').textContent=n;
+  if(p>=1&&!ex.pass){ex.pass=true;passT=performance.now();$('#excur').classList.add('pass');$('#exhint').textContent='통과!'}
+}
+function hint(t){const h=$('#exhint');if(h&&!ex.pass)h.textContent=t}
+function exFrame(f,r,dt){
+  if(!ex||ex.pass){if(ex&&ex.pass&&performance.now()-passT>900){ei++;initEx();if(!ex)finishExStep()}return}
+  const voiced=!!f,noisy=r>gate*1.3;
+  if(ex.type=='hiss'){if(noisy&&!voiced){ex.acc+=dt;hint('좋아요, 바람만 계속')}else if(voiced)hint('목소리 말고 바람 소리만 “스~”');else hint('“스~” 하고 내쉬세요')}
+  if(ex.type=='sustain'){if(f&&f>=ex.lo&&f<=ex.hi){ex.acc+=dt;hint(Math.round(f)+'Hz · 유지')}else if(f){ex.acc=Math.max(0,ex.acc-dt*2);hint(Math.round(f)+'Hz · '+(f>ex.hi?'조금 낮게':'조금 높게'))}else if(ex.acc>0&&vrun==null){ex.acc=Math.max(0,ex.acc-dt*3);hint('끊기지 않게 한 숨으로')}}
+  if(ex.type=='ladder'){const tg=ex.seq[ex.li],c=f?1200*Math.log2(f/tg):999;
+    if(Math.abs(c)<=40){ex.lacc+=dt;hint('맞았다 · 버티기')}else{ex.lacc=Math.max(0,ex.lacc-dt);if(f)hint(c>0?'조금 낮게':'조금 높게')}
+    if(ex.lacc>=1.2){ex.li++;ex.lacc=0}if(ex.li>=ex.seq.length)ex.li=ex.seq.length}
+  exProg();
+}
+function exEvent(type,d){
+  if(!ex||ex.pass||!document.body.dataset.step.match(/warm|muscle/))return;
+  if(ex.type=='bursts'&&type=='burst'){if(d.dur>.05&&d.dur<.8){ex.cnt++;hint('좋아요')}else if(d.dur>=.8)hint('더 짧게 끊어서')}
+  if(ex.type=='endlow'&&type=='vend'&&d.endHz){if(d.endHz<=128){ex.cnt++;hint('끝음 '+Math.round(d.endHz)+'Hz · 잘 닫았다')}else hint('끝음 '+Math.round(d.endHz)+'Hz · 더 내려 닫기')}
+  if(ex.type=='glide'&&type=='vend'&&d.v.pts.length>8){
+    const st=d.v.pts.map(x=>12*Math.log2(x[1]/C3)),span=Math.max(...st)-Math.min(...st);
+    const down=st.slice(0,4).reduce((a,b)=>a+b)/4-st.slice(-4).reduce((a,b)=>a+b)/4;
+    if(span>=ex.semis&&(ex.dir!='down'||down>=ex.semis*.6)){ex.cnt++;hint('폭 '+span.toFixed(1)+'반음 · 좋다')}else hint('폭 '+span.toFixed(1)+'반음 · 더 크게 미끄러지기')}
+  exProg();
+}
+function finishExStep(){P()[exKind]=true;saveProg();renderNav();if(flow)setTimeout(()=>go(step+1,true),700)}
+$('#skip').addEventListener('click',skipEx);$('#skip2').addEventListener('click',()=>{P().tune=true;saveProg();go(step+1,flow)});
+function skipEx(){if(!ex){go(step+1,flow);return}ei++;initEx();if(!ex)finishExStep()}
+$('#redo').addEventListener('click',()=>{ei=0;initEx()});
+async function startFlow(){if(!await micOn())return;flow=true;$('#startbox').querySelector('.row').hidden=true;msg('수업 진행 중 · 목소리로 통과하세요');if(step!=0&&step!=2)go(0,true)}
+$('#go').addEventListener('click',startFlow);
+
+/* ================= reading / prompter ================= */
+let si=0,mode=store.get('mode','auto'),speed=store.get('speed',1),fs=store.get('fs',30),notesOn=store.get('notes',true);
+let tm={run:false,t0:0,base:0},userScroll=0,lastSeg=-1;
+const SC=()=>plan.sc.list[Math.min(si,plan.sc.list.length-1)];
+const SCL=d=>scriptsOf(d).list.length;
+const el=()=>tm.base+(tm.run?(performance.now()-tm.t0)/1000*speed:0);
+function renderRead(){
+  const t=SC(),L=plan.sc.list;
+  $('#tname').textContent=t.title;$('#tpen').textContent=t.pen;
+  $('#tmeta').innerHTML=t.meta.map(m=>`<span><b>${m[0]}</b>${m[1]}</span>`).join('')+(plan.sc.ready?'':'<span><b>안내</b>이날 원고는 준비 중 — 복습 원고로 진행</span>');
+  const rt=retryFor(day,si),rb=$('#retry');rb.hidden=!rt;
+  if(rt)rb.innerHTML=rt.key=='pass'?`<b>재도전</b> · 지난번 ${rt.st.score}점, 주차 기준 미달. 이번 목표: ${WEEKS[plan.wk].goal}`:`<b>재도전</b> · 지난번 지적: ${ISS[rt.key].nm}. 이번 목표: ${ISS[rt.key].goal(rt.st)}`;
+  $('#pick').innerHTML=L.length>1?L.map((x,i)=>`<button data-i="${i}" aria-pressed="${i==si}">${i+1}</button>`).join(''):'';$('#pick').hidden=L.length<2;
+  $('#pr').innerHTML=`<div class="pad"></div>${t.segs.map((s,i)=>`<div class="seg" data-i="${i}"><div class="t">${fmt(s[0])}<i>${String(i+1).padStart(2,'0')}</i></div><div class="x">${mark(s[1])}</div><div class="n">${s[2].map(n=>`<p>↙ ${n}</p>`).join('')}</div></div>`).join('')}
+   <div class="pad end"><div class="endbox"><span class="pen">${t.end}</span><p class="note">원고 끝 — 녹음이 멈추면 결과로 넘어갑니다.</p></div></div>`;
+  $('#bar').innerHTML=t.segs.map((s,i)=>{const e=(t.segs[i+1]||[t.len])[0];return `<div style="flex:${e-s[0]}"><i></i></div>`}).join('');
+  applyView();tStop();
+}
+function applyView(){
+  document.documentElement.style.setProperty('--fs',fs+'px');
+  $('#pr').classList.toggle('nonotes',!notesOn);$('#notes').setAttribute('aria-pressed',notesOn);
+  $('#m-auto').setAttribute('aria-pressed',mode=='auto');$('#m-man').setAttribute('aria-pressed',mode=='man');$('#sp').textContent=speed.toFixed(1)+'×';
+}
+const segTimes=()=>{const t=SC();return t.segs.map((s,i)=>[s[0],(t.segs[i+1]||[t.len])[0]])};
+function tRun(){tm.t0=performance.now();tm.run=true;lastSeg=-1;$('#pr').classList.toggle('live',mode=='auto');$('#play').innerHTML='❚❚ 멈춤 <kbd>Space</kbd>'}
+function tPause(){if(tm.run)tm.base=el();tm.run=false;$('#play').innerHTML=(recOn?'▶ 이어서':'● 녹음하며 읽기')+' <kbd>Space</kbd>'}
+function tStop(){tm={run:false,t0:0,base:0};$('#play').innerHTML='● 녹음하며 읽기 <kbd>Space</kbd>';$('#pr').classList.remove('live');$$('.seg').forEach(d=>d.classList.remove('cur'));$('#pr').scrollTop=0;updClock(0)}
+function updClock(e){const t=SC();$('#clock').innerHTML=fmt(Math.min(e,t.len))+' <small>/ '+fmt(t.len)+'</small>';
+  segTimes().forEach(([s,en],i)=>{const d=$('#bar').children[i];if(d)d.firstChild.style.width=Math.max(0,Math.min(1,(e-s)/(en-s)))*100+'%'})}
+const segAt=e=>{let k=0;SC().segs.forEach((s,i)=>{if(e>=s[0])k=i});return k};
+const setCur=i=>$$('.seg').forEach(d=>d.classList.toggle('cur',+d.dataset.i==i));
+function prompterFrame(){
+  const t=SC(),pr=$('#pr'),e=el();updClock(e);
+  if(mode=='auto'&&(tm.run||tm.base>0)){
+    const k=segAt(Math.min(e,t.len)),[s,en]=segTimes()[k],seg=pr.querySelectorAll('.seg')[k];
+    if(k!=lastSeg){setCur(k);lastSeg=k}
+    if(seg&&performance.now()-userScroll>2500){const fr=Math.max(0,Math.min(1,(e-s)/(en-s))),y=seg.offsetTop+fr*seg.offsetHeight*.75-pr.clientHeight*.33+10;pr.scrollTop+=(y-pr.scrollTop)*.12}
+  }else if(mode=='man'){const a=pr.scrollTop+pr.clientHeight*.33;let k=-1;pr.querySelectorAll('.seg').forEach((d,i)=>{if(d.offsetTop<=a)k=i});if(k!=lastSeg){setCur(k);lastSeg=k}}
+}
+async function playToggle(){
+  if(recOn){tm.run?tPause():tRun();return}
+  ensureDir();
+  if(!await micOn())return;
+  if(!window.MediaRecorder){msg('이 브라우저는 녹음을 지원하지 않습니다.',1);return}
+  chunks=[];recCurve=[];
+  try{mr=new MediaRecorder(mic.stream)}catch(e){msg('녹음을 시작하지 못했습니다.',1);return}
+  mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const sd=SC(),d0=day,s0=si,sp0=speed;
+  mr.onstop=()=>{
+    if(mr._discard)return;
+    const type=mr.mimeType||'audio/webm',blob=new Blob(chunks,{type}),ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+    const fname=`Day${d0}-${s0+1}-${today}-${new Date().toTimeString().slice(0,5).replace(':','')}.${ext}`;
+    const dur=ac.currentTime-recT0;addTake({day:d0,si:s0,spd:sp0,name:'Day '+d0+' · '+sd.title+(sp0!=1?' · '+sp0+'×':''),sc:sd},recCurve,dur,URL.createObjectURL(blob),fname);
+    const k=shown?.k,st=k?.st,tm2=new Date().toTimeString().slice(0,5).replace(':',''),ymd=today.split('-').map((x,i)=>i?x.padStart(2,'0'):x).join('-');
+    const job={id:k?.id,blob,folder:safeNm('Day '+String(d0).padStart(2,'0')+' · '+sd.title),file:safeNm(ymd+' '+tm2+(SCL(d0)>1?' · 트랙'+(s0+1):'')+(st?' · '+st.score+'점':'')+(sp0!=1?' · '+sp0+'x':''))+'.'+ext,
+      json:st?{day:d0,track:s0+1,title:sd.title,date:ymd,time:tm2,speed:sp0,stats:st,feedback:feedback(st,sd),curve:k.cv}:null};
+    saveRec(job);
+    go(4);
+  };
+  tStop();mr.start();recT0=ac.currentTime;recOn=true;tRun();
+}
+function stopRec(discard){if(!recOn)return;recOn=false;if(discard&&mr)mr._discard=true;try{mr.stop()}catch(e){}if(tm.run)tPause();$('#play').innerHTML='● 녹음하며 읽기 <kbd>Space</kbd>'}
+$('#play').addEventListener('click',playToggle);
+$('#reset').addEventListener('click',()=>{if(recOn)stopRec(true);tStop()});
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(recOn)stopRec(true);si=+b.dataset.i;renderRead()});
+$('#m-auto').addEventListener('click',()=>{mode='auto';store.set('mode',mode);applyView();$('#pr').classList.toggle('live',tm.run);userScroll=0});
+$('#m-man').addEventListener('click',()=>{mode='man';store.set('mode',mode);applyView();$('#pr').classList.remove('live')});
+function setSpeed(v){const e=el();speed=Math.round(Math.max(.6,Math.min(1.5,v))*10)/10;tm.base=e;tm.t0=performance.now();store.set('speed',speed);applyView()}
+$('#sp-dn').addEventListener('click',()=>setSpeed(speed-.1));$('#sp-up').addEventListener('click',()=>setSpeed(speed+.1));
+$('#fs-dn').addEventListener('click',()=>{fs=Math.max(20,fs-2);store.set('fs',fs);applyView()});
+$('#fs-up').addEventListener('click',()=>{fs=Math.min(48,fs+2);store.set('fs',fs);applyView()});
+$('#notes').addEventListener('click',()=>{notesOn=!notesOn;store.set('notes',notesOn);applyView()});
+['wheel','touchmove'].forEach(ev=>$('#pr').addEventListener(ev,()=>{userScroll=performance.now()},{passive:true}));
+$('#pr').addEventListener('click',e=>{const s=e.target.closest('.seg');if(s)jumpTo(+s.dataset.i)});
+function jumpTo(i){const pr=$('#pr'),n=SC().segs.length;i=Math.max(0,Math.min(n-1,i));
+  if(mode=='auto'){tm.base=SC().segs[i][0];tm.t0=performance.now();userScroll=0;if(!tm.run){setCur(i);lastSeg=i;const s=pr.querySelectorAll('.seg')[i];pr.scrollTo({top:s.offsetTop-pr.clientHeight*.33+10,behavior:'smooth'})}}
+  else{const s=pr.querySelectorAll('.seg')[i];setCur(i);lastSeg=i;pr.scrollTo({top:s.offsetTop-pr.clientHeight*.33+10,behavior:'smooth'})}}
+
+/* ================= analysis & feedback ================= */
+function statsOf(cv,sc,spd){
+  if(cv.length<10)return null;
+  const hz=cv.map(c=>c[1]),md=med(hz);
+  const inR=cv.filter(c=>c[1]>=115&&c[1]<=155).length/cv.length,best=cv.filter(c=>c[1]>=125&&c[1]<=135).length/cv.length;
+  const rs=[];let r=[];cv.forEach((c,i)=>{const n=cv[i+1];r.push(c);if(!n||n[0]-c[0]>.3){rs.push(r);r=[]}});
+  const ends=rs.filter(x=>x.length>3&&x[x.length-1][0]-x[0][0]>.4).map(x=>{const e=x[x.length-1][0];return med(x.filter(y=>y[0]>=e-.2).map(y=>y[1]))});
+  const em=ends.length?med(ends):0;
+  const first=cv.filter(c=>c[0]<=cv[0][0]+.5).map(c=>c[1]),start=med(first);
+  const st=hz.map(f=>12*Math.log2(f/md)),spread=Math.sqrt(st.reduce((a,b)=>a+b*b,0)/st.length);
+  let pauses=0;for(let i=1;i<cv.length;i++)if(cv[i][0]-cv[i-1][0]>=.6)pauses++;
+  const dur=cv[cv.length-1][0];
+  const breaths=sc?sc.segs.reduce((a,s)=>a+(s[1].match(/\/\//g)||[]).length,0):0;
+  const s={md:Math.round(md),inR:Math.round(inR*100),best:Math.round(best*100),em:Math.round(em),n:ends.length,start:Math.round(start),spread:+spread.toFixed(1),pauses,breaths,dur:+dur.toFixed(1),len:sc?Math.round(sc.len/(spd||1)):0};
+  const endSc=em?Math.max(0,Math.min(1,(140-em)/12)):.5,paceSc=s.len?Math.max(0,1-Math.abs(dur-s.len)/s.len*2.5):.7;
+  const cen=Math.max(0,1-Math.abs(md-130)/20);
+  s.score=Math.round(100*(inR*.3+best*.15+cen*.2+endSc*.2+paceSc*.15));
+  return s;
+}
+function feedback(s,sc){
+  const bad=[],good=[];const calm=!sc||sc.genre=='calm';
+  if(s.md>140)bad.push(['전체가 높게 떠 있다',`중심 ${s.md}Hz (목표 130). 시작 전 음 잡기를 한 번 더 하고, 턱 1cm 당긴 채 한 음 낮춰 읽기.`,'high']);
+  else if(s.md<118)bad.push(['소리를 너무 눌렀다',`중심 ${s.md}Hz. 목을 누르면 소리가 탁해진다. 130Hz 근처로 올려서 열기.`,'low']);
+  if(s.start>140)bad.push(['첫 음이 높게 열렸다',`첫 0.5초 ${s.start}Hz. 원고 첫 단어를 [기준 C3]에 놓고 시작 — 읽기 전에 “음~” 1초.`,'start']);
+  if(s.em>132)bad.push(['문장 끝이 들려 있다',`구절 끝 평균 ${s.em}Hz (목표 125). 마지막 음절에서 한 음 내려 단단히 닫기 — ‘끝음 내리기’ 훈련 반복.`,'end']);
+  if(s.inR<75)bad.push(['편안한 구간을 자주 벗어났다',`115~155Hz 안 ${s.inR}%. 흥분해 올라가는 구절과 처지는 구절을 그래프에서 찾아 그 부분만 다시.`,'range']);
+  if(calm&&s.spread>3.2)bad.push(['억양 폭이 커서 차분함이 깨졌다',`음높이 흔들림 ${s.spread}반음. 뉴스·다큐는 강세어에서만 움직이고 나머지는 평평하게.`,'wide']);
+  if(!calm&&s.spread<1.6)bad.push(['억양이 평평하다',`흔들림 ${s.spread}반음. 질문 ↗와 [↑ +2음]에서 확실히 올리고, 답에서 내려 낙차를 만들기.`,'flat']);
+  if(s.len&&s.dur<s.len*.85)bad.push(['빨랐다',`${s.dur}초 / 목표 ${s.len}초. ‘//’마다 코로 0.8초 숨 쉬면 속도는 저절로 맞는다.`,'fast']);
+  if(s.len&&s.dur>s.len*1.25)bad.push(['느렸다',`${s.dur}초 / 목표 ${s.len}초. ‘/’에서는 숨 쉬지 말고 말만 끊기.`,'slow']);
+  if(s.breaths&&s.pauses<s.breaths*.6)bad.push(['호흡 쉼을 건너뛰었다',`‘//’ ${s.breaths}곳 중 0.6초 이상 쉰 곳 약 ${s.pauses}곳. 쉼이 있어야 끝음도 내려간다.`,'breath']);
+  if(s.md>=125&&s.md<=135)good.push(`중심 음높이 ${s.md}Hz — 목표 구간 안.`);
+  if(s.em&&s.em<=128)good.push(`끝음 평균 ${s.em}Hz — 문장을 잘 닫았다.`);
+  if(s.inR>=85)good.push(`115~155Hz 안 ${s.inR}% — 목이 편한 높이로 읽었다.`);
+  if(!good.length)good.push('끝까지 읽어 낸 것 자체가 기록이다. 같은 원고로 한 번 더 비교해 보기.');
+  const top=bad[0]?.[0]||'';
+  const tom=top.includes('높게')?'내일은 음 잡기를 5초로 늘리고, 낮은 계단(시-도-레-미)을 두 번.':top.includes('끝')?'내일은 ‘끝음 내리기’를 5회 더, 원고 문장 끝마다 한 음 내리는 것만 신경 쓰기.':top.includes('빨')||top.includes('호흡')?'내일은 속도 0.9×로 놓고 ‘//’ 쉼만 지키며 읽기.':top.includes('평평')?'내일은 립트릴 사이렌 폭을 넓히고, 질문 문장만 따로 3번.':top.includes('억양 폭')?'내일은 긴 모음 “아~”로 흔들림 없이 유지하는 연습을 늘리기.':'이 감각 그대로 내일 원고로. 같은 원고 기록과 비교해 보기.';
+  return {bad:bad.slice(0,4),good:good.slice(0,2),tom};
+}
+const ISS={
+ high:{nm:'전체가 높게 떠 있다',goal:s=>`중심 음높이 138Hz 이하 · 지난번 ${s.md}Hz`,ok:s=>s.md<=138,now:s=>s.md+'Hz'},
+ low:{nm:'소리를 너무 눌렀다',goal:s=>`중심 음높이 122Hz 이상 · 지난번 ${s.md}Hz`,ok:s=>s.md>=122,now:s=>s.md+'Hz'},
+ start:{nm:'첫 음이 높게 열렸다',goal:s=>`첫 음 138Hz 이하 · 지난번 ${s.start}Hz`,ok:s=>s.start<=138,now:s=>s.start+'Hz'},
+ end:{nm:'문장 끝이 들려 있다',goal:s=>`구절 끝음 130Hz 이하 · 지난번 ${s.em}Hz`,ok:s=>s.em&&s.em<=130,now:s=>(s.em||'—')+'Hz'},
+ range:{nm:'편안한 구간을 자주 벗어났다',goal:s=>`115~155Hz 안 80% 이상 · 지난번 ${s.inR}%`,ok:s=>s.inR>=80,now:s=>s.inR+'%'},
+ wide:{nm:'억양 폭이 너무 컸다',goal:s=>`억양 폭 3.0반음 이하 · 지난번 ${s.spread}반음`,ok:s=>s.spread<=3,now:s=>s.spread+'반음'},
+ flat:{nm:'억양이 평평했다',goal:s=>`억양 폭 1.8반음 이상 · 지난번 ${s.spread}반음`,ok:s=>s.spread>=1.8,now:s=>s.spread+'반음'},
+ fast:{nm:'빨랐다',goal:s=>`길이 ${Math.round(s.len*.9)}초 이상 · 지난번 ${s.dur}초`,ok:s=>!s.len||s.dur>=s.len*.9,now:s=>s.dur+'초'},
+ slow:{nm:'느렸다',goal:s=>`길이 ${Math.round(s.len*1.15)}초 이하 · 지난번 ${s.dur}초`,ok:s=>!s.len||s.dur<=s.len*1.15,now:s=>s.dur+'초'},
+ breath:{nm:'호흡 쉼을 건너뛰었다',goal:s=>`‘//’ 쉼 ${Math.ceil(s.breaths*.7)}곳 이상 · 지난번 ${s.pauses}곳`,ok:s=>!s.breaths||s.pauses>=s.breaths*.7,now:s=>s.pauses+'곳'}
+};
+function passOf(s,d){const ps=WEEKS[weekOf(d||1)].pass;return (!ps.md||s.md>=ps.md[0]&&s.md<=ps.md[1])&&(!ps.inR||s.inR>=ps.inR)&&(!ps.em||!!s.em&&s.em<=ps.em)&&(!ps.score||s.score>=ps.score)}
+function starsOf(d){const r=prog[d]?.read||[];if(!r.length)return 0;let n=1;if(Math.max(...r.map(x=>x.score))>=70)n++;if(r.some(x=>x.pass))n++;return n}
+const starTx=n=>'<em>'+'★'.repeat(n)+'</em>'+'☆'.repeat(3-n);
+const GATES=[7,14,21,28,30];
+const RANKS=[[0,'연습생'],[200,'수습 리포터'],[500,'리포터'],[900,'캐스터'],[1400,'앵커'],[2000,'메인 앵커']];
+function xpOf(){let x=0;for(let d=1;d<=30;d++){const p=prog[d];if(!p)continue;if(p.warm)x+=10;if(p.tune)x+=10;if(p.muscle)x+=15;const r=p.read||[];if(r.length)x+=20+Math.min(2,r.length-1)*5;x+=starsOf(d)*10;x+=(p.rev||[]).length*25}return x}
+function frontier(){let f=1;for(let d=1;d<=30;d++)if(prog[d]?.read?.length)f=d+1;return Math.min(30,f)}
+function retryFor(d,i){if(!d)return null;const r=(prog[d]?.read||[]).filter(x=>x.si==i),last=r[r.length-1];if(!last||!last.st)return null;
+  if(last.iss&&last.iss.length&&ISS[last.iss[0]])return {key:last.iss[0],st:last.st};
+  if(!last.pass)return {key:'pass',st:last.st};return null}
+function reviewQuests(){
+  const q=[],fr=frontier();
+  for(let d=1;d<=30;d++){const r=prog[d]?.read||[];
+    if(!r.length){if(d<fr)q.push({d,si:0,key:'skip'});continue}
+    const seen=new Set();for(let j=r.length-1;j>=0;j--){const x=r[j];if(seen.has(x.si))continue;seen.add(x.si);const rt=retryFor(d,x.si);if(rt)q.push({d,si:x.si,...rt})}}
+  return q;
+}
+function streak(){const ds=new Set(takes.map(k=>k.date));for(const d in prog)(prog[d].read||[]).forEach(x=>ds.add(x.date));
+  const f=t=>t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();let t=new Date(),n=0;if(!ds.has(f(t)))t.setDate(t.getDate()-1);
+  while(ds.has(f(t))){n++;t.setDate(t.getDate()-1)}return n}
+/* ---- 녹음 자동 저장: 사용자가 한 번 고른 폴더 안에 녹음/Day NN · 제목/ ---- */
+let dirH=null,dirOK=false,pend=[];
+function idb(mode,fn){return new Promise((res,rej)=>{const q=indexedDB.open('vt2-fs',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');
+  q.onsuccess=()=>{const t=q.result.transaction('h',mode),st=t.objectStore('h'),r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)};q.onerror=()=>rej(q.error)})}
+async function loadDir(){try{dirH=await idb('readonly',st=>st.get('dir'))||null;if(dirH)dirOK=(await dirH.queryPermission({mode:'readwrite'}))=='granted'}catch(e){dirH=null}fsUI()}
+async function ensureDir(){ // 사용자 동작(클릭·키) 안에서 불러야 권한 창을 띄울 수 있다
+  if(!dirH||dirOK)return dirOK;
+  try{dirOK=(await dirH.requestPermission({mode:'readwrite'}))=='granted'}catch(e){}fsUI();if(dirOK)flushPend();return dirOK}
+async function pickDir(){
+  if(!window.showDirectoryPicker){msg('이 화면에서는 폴더 저장을 쓸 수 없습니다. Dock의 발성훈련 앱으로 여세요.',1);return}
+  try{const h=await showDirectoryPicker({id:'vt-rec',mode:'readwrite',startIn:dirH||'documents'});
+    dirH=h;dirOK=(await h.queryPermission({mode:'readwrite'}))=='granted'||(await h.requestPermission({mode:'readwrite'}))=='granted';
+    await idb('readwrite',st=>st.put(h,'dir'));fsUI();flushPend()}catch(e){}
+}
+const safeNm=t=>String(t).replace(/[\/\\:*?"<>|]/g,'-').replace(/\s+/g,' ').trim().slice(0,60);
+async function writeRec(job){
+  const base=dirH.name=='녹음'?dirH:await dirH.getDirectoryHandle('녹음',{create:true});
+  const dd=await base.getDirectoryHandle(job.folder,{create:true});
+  const put=async(n,data)=>{const fh=await dd.getFileHandle(n,{create:true}),w=await fh.createWritable();await w.write(data);await w.close()};
+  await put(job.file,job.blob);if(job.json)await put(job.file.replace(/\.[^.]+$/,'.json'),new Blob([JSON.stringify(job.json,null,1)],{type:'application/json'}));
+  return (dirH.name=='녹음'?'녹음':dirH.name+'/녹음')+'/'+job.folder+'/'+job.file;
+}
+const canFS=!!window.showDirectoryPicker;
+async function saveRec(job){
+  if(!canFS){job.state='mobile';fsShow(job);return}
+  if(!dirH){job.state='none';fsShow(job);return}
+  if(!dirOK){pend.push(job);job.state='perm';fsShow(job);return}
+  try{job.path=await writeRec(job);job.state='ok'}catch(e){job.state='err';pend.push(job)}fsShow(job)
+}
+async function flushPend(){const L=pend;pend=[];for(const j of L)await saveRec(j);if(shown)renderResult()}
+let lastJob=null;
+function fsShow(job){lastJob=job;if(document.body.dataset.step=='result')fsResult()}
+function fsResult(){const j=lastJob&&shown?.k&&lastJob.id==shown.k.id?lastJob:null,m=$('#savemsg'),b=$('#fsave');
+  if(!j){m.textContent='';b.hidden=true;return}
+  if(j.state=='mobile'){m.textContent='휴대폰에서는 폴더 자동 저장이 안 됩니다. “파일로 저장”을 누르고 파일 앱의 iCloud Drive › 발성훈련 › 녹음에 저장하면 맥에서도 같은 폴더로 보입니다.';m.className='msg';b.hidden=false;b.textContent='파일로 저장';return}
+  b.textContent='폴더에 저장';
+  m.textContent=j.state=='ok'?'저장됨: '+j.path:j.state=='perm'?'저장 폴더 권한을 다시 허용해야 합니다 — “폴더에 저장”을 누르세요.':j.state=='none'?'저장 폴더가 아직 없습니다 — “폴더에 저장”을 눌러 발성훈련 폴더를 한 번 골라 두면, 다음부터 자동으로 저장됩니다.':'저장하지 못했습니다. 폴더를 다시 골라 주세요.';
+  m.className='msg'+(j.state=='ok'?'':' err');b.hidden=j.state=='ok'}
+async function shareJob(j){
+  const fs=[new File([j.blob],j.file,{type:j.blob.type})];if(j.json)fs.push(new File([JSON.stringify(j.json,null,1)],j.file.replace(/\.[^.]+$/,'.json'),{type:'application/json'}));
+  try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs,title:j.file});return}}catch(e){if(e.name=='AbortError')return}
+  fs.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()})}
+$('#fsave').addEventListener('click',async()=>{if(lastJob?.state=='mobile'){shareJob(lastJob);return}if(dirH&&!dirOK&&await ensureDir())return;if(!dirH||lastJob?.state=='err')await pickDir();else flushPend()});
+function fsUI(){const r=$('#fsrow');if(!r)return;
+  if(!canFS){r.className='fsrow';r.innerHTML='<span>휴대폰 · 녹음마다 결과 화면의 <b>파일로 저장</b>으로 파일 앱에 보관</span>';return}
+  r.className='fsrow'+(dirH&&dirOK?'':' need');
+  r.innerHTML=dirH?(dirOK?`<span>녹음 자동 저장 <b>${esc(dirH.name=='녹음'?'녹음':dirH.name+'/녹음')}/Day별 폴더</b></span><button class="btn" data-fs="pick">폴더 바꾸기</button>`:`<span>녹음 저장 폴더 <b>${esc(dirH.name)} · 권한 다시 허용 필요</b></span><button class="btn" data-fs="perm">허용</button>`)
+    :`<span>녹음 저장 폴더 <b>미연결</b> — 발성훈련 폴더를 한 번 골라 두면 녹음/Day별로 자동 저장</span><button class="btn" data-fs="pick">폴더 연결</button>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)return;b.dataset.fs=='perm'?ensureDir():pickDir()});
+function thin(cv){const o=[];let last=-1;cv.forEach(c=>{if(c[0]-last>=.08){o.push([Math.round(c[0]*100)/100,Math.round(c[1]*10)/10]);last=c[0]}});return o}
+function addTake(m,cv,dur,url,fname){
+  if(cv.length>10){const m0=med(cv.map(c=>c[1]));cv=cv.filter(c=>Math.abs(12*Math.log2(c[1]/m0))<=8)}
+  const s=statsOf(cv,m.sc,m.spd);
+  const k={id:Date.now(),day:m.day,si:m.si,name:m.name,date:today,time:new Date().toTimeString().slice(0,5),dur:Math.round(dur*10)/10,st:s,cv:thin(cv)};
+  if(!s){shown={k,fail:true};return}
+  takes.unshift(k);takes=takes.slice(0,120);store.set('takes',takes);
+  let q=null;
+  if(m.day){const p=prog[m.day]||(prog[m.day]={}),rt=retryFor(m.day,m.si),b0=starsOf(m.day),xp0=xpOf(),f=feedback(s,m.sc),pass=passOf(s,m.day);
+    (p.read=p.read||[]).push({si:m.si,score:s.score,date:today,pass,iss:f.bad.map(b=>b[2]),st:{md:s.md,em:s.em,inR:s.inR,start:s.start,spread:s.spread,dur:s.dur,len:s.len,pauses:s.pauses,breaths:s.breaths,score:s.score}});
+    let rv=null;if(rt){const ok=rt.key=='pass'?pass:ISS[rt.key].ok(s);rv={key:rt.key,ok,prev:rt.st,now:s};if(ok)(p.rev=p.rev||[]).push({key:rt.key,date:today})}
+    saveProg();q={d:m.day,b0,b1:starsOf(m.day),xp:xpOf()-xp0,rv,pass}}
+  if(url)audioOf[k.id]={url,fname};shown={k,q};
+}
+function renderResult(){
+  const k=shown?.k||takes[0];
+  if(!k){$('#rtitle').textContent='아직 녹음이 없습니다';$('#score').textContent='—';$('#scoretx').textContent='원고 낭독 단계에서 Space를 누르면 녹음하며 읽습니다.';$('#fb').innerHTML='';$('#stats').innerHTML='';$('#cmp').textContent='';drawCurve([],45);renderTakes();return}
+  if(shown?.fail){$('#rtitle').textContent=k.name;$('#score').textContent='—';$('#scoretx').textContent='목소리 구간을 거의 찾지 못했습니다. 마이크 입력 막대가 움직이는지 확인하고 다시.';$('#fb').innerHTML='';$('#stats').innerHTML='';drawCurve([],45);renderTakes();return}
+  const s=k.st,sc=k.day?scriptsOf(k.day).list[k.si]:null,f=feedback(s,sc);
+  $('#rtitle').textContent=k.name+' · '+k.date+' '+k.time;
+  $('#score').textContent=s.score;$('#score').className=s.score<70?'low':'';
+  const wk=WEEKS[weekOf(k.day||day)],passed=passOf(s,k.day||day);
+  const q=shown?.k===k?shown.q:null,qr=$('#qres');qr.hidden=!q;
+  if(q){const rv=q.rv,gate=GATES.includes(q.d);
+    qr.innerHTML=`<div class="sr">${starTx(q.b1)}</div><p>Day ${q.d} ${q.b1>q.b0?'별 '+(q.b1-q.b0)+'개 획득':'별 '+q.b1+'개 유지'} · <b>+${q.xp} XP</b></p>`+
+     (rv?`<p>${rv.ok?'<b>재도전 성공</b>':'재도전 미달'} · ${rv.key=='pass'?'주차 기준 '+(rv.ok?'통과':'아직 미달'):ISS[rv.key].nm+' — '+ISS[rv.key].now(rv.prev)+' → '+ISS[rv.key].now(rv.now)}</p>`:'')+
+     `<p>${gate?(q.pass?'<b>관문 통과</b> · 다음 주차가 열렸다':'관문 · '+wk.goal+' 를 넘어야 통과'):(q.b1<3?'★3 조건: '+wk.goal:'이 칸은 별 3개 완료')}</p>`}
+  $('#scoretx').textContent='/ 100점 · '+wk.nm+' 기준 “'+wk.goal+'” '+(passed?'통과':'미달');
+  const prev=takes.find(x=>x.id!=k.id&&x.day==k.day&&x.si==k.si&&x.id<k.id),first=k.day>=29?takes.filter(x=>x.day==1&&x.si==k.si).slice(-1)[0]:null;
+  $('#cmp').textContent=(prev?`같은 원고 지난번 ${prev.st.score}점 → 이번 ${s.score}점 (${s.score-prev.st.score>=0?'+':''}${s.score-prev.st.score}). `:'')+(first?`Day 1 같은 원고 ${first.st.score}점 → 지금 ${s.score}점. 중심 ${first.st.md}→${s.md}Hz, 끝음 ${first.st.em||'—'}→${s.em||'—'}Hz.`:'');
+  const au=audioOf[k.id],a=$('#aud');a.hidden=!au;if(au)a.src=au.url;else a.removeAttribute('src');
+  const sv=$('#save');sv.hidden=!au;if(au){sv.href=au.url;sv.download=au.fname}
+  $('#stats').innerHTML=[[s.md+'Hz','중심 음높이 · 목표 130',s.md>=125&&s.md<=135],[s.start+'Hz','첫 음 · 목표 130',s.start<=138],[(s.em||'—')+'Hz','구절 끝음 · 목표 125',s.em&&s.em<=130],[s.inR+'%','115~155Hz 안',s.inR>=80],[s.dur+'초','길이'+(s.len?' · 목표 '+s.len+'초':''),!s.len||Math.abs(s.dur-s.len)<s.len*.15],[s.spread+'반음','억양 폭',true]]
+    .map(x=>`<div class="st ${x[2]?'good':'warn'}"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('#fb').innerHTML=f.bad.map(b=>`<div class="bad"><b>${b[0]}</b><p>${b[1]}</p></div>`).join('')+f.good.map(g=>`<div class="good"><b>잘한 점</b><p>${g}</p></div>`).join('')+`<div class="tom"><b>내일 연습</b><p>${f.tom}</p></div>`;
+  $('#fin').innerHTML=(k.day==day&&si<plan.sc.list.length-1?'다음 원고':'오늘 수업 끝 · 진행판으로')+' <kbd>Enter</kbd>';
+  drawCurve(k.cv,Math.max(5,k.dur));renderTakes();fsResult();
+}
+function renderTakes(){
+  $('#takes').innerHTML=takes.length?takes.slice(0,60).map(k=>`<button class="take" data-id="${k.id}"><b>${esc(k.name)}</b><span>${esc(k.date.slice(5))} ${esc(k.time)} · ${k.st.score}점 · ${k.st.md}Hz</span></button>`).join(''):'<p class="msg">기록이 없습니다.</p>';
+}
+function drawCurve(cv,dur){
+  const c=$('#cv');if(!c.clientWidth)return;const [g,w,h]=fitCv(c),L=40,B=22,y0=90,y1=200,Y=v=>(h-B)-(v-y0)/(y1-y0)*(h-B-8),X=t=>L+t/dur*(w-L-8);
+  g.globalAlpha=.12;g.fillStyle=C.blue;g.fillRect(L,Y(155),w-L-8,Y(115)-Y(155));g.globalAlpha=.24;g.fillRect(L,Y(135),w-L-8,Y(125)-Y(135));g.globalAlpha=1;
+  g.font='12px "Noto Sans KR",sans-serif';g.fillStyle=C.mute;g.textBaseline='middle';
+  [100,115,130,155,180].forEach(v=>{g.fillText(v,6,Y(v));g.strokeStyle=C.line;g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-8,Y(v));g.stroke()});
+  g.setLineDash([5,4]);g.strokeStyle=C.red;g.beginPath();g.moveTo(L,Y(125));g.lineTo(w-8,Y(125));g.stroke();g.setLineDash([]);
+  const s2=dur>60?15:5;for(let t=0;t<=dur;t+=s2)g.fillText(fmt(t),X(t)-10,h-9);
+  g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();let pv=-1;
+  cv.forEach(([t,v])=>{const x=X(t),y=Y(Math.max(y0,Math.min(y1,v)));if(t-pv>.25)g.moveTo(x,y);else g.lineTo(x,y);pv=t});g.stroke();
+  const a=$('#aud');if(!a.hidden&&a.currentTime>0){g.strokeStyle=C.red;g.beginPath();g.moveTo(X(a.currentTime),4);g.lineTo(X(a.currentTime),h-B);g.stroke()}
+  curShown={cv,dur};
+}
+let curShown=null;
+$('#aud').addEventListener('timeupdate',()=>curShown&&drawCurve(curShown.cv,curShown.dur));
+const cvRO=new ResizeObserver(()=>curShown&&drawCurve(curShown.cv,curShown.dur));cvRO.observe($('#cv'));
+$('#takes').addEventListener('click',e=>{const b=e.target.closest('.take');if(!b)return;const k=takes.find(x=>x.id==+b.dataset.id);if(k){shown={k};renderResult()}});
+$('#again').addEventListener('click',()=>{go(3)});
+$('#fin').addEventListener('click',finish);
+function finish(){if(si<plan.sc.list.length-1){si++;go(3)}else dayEnd()}
+let clearArm=0;
+$('#clear').addEventListener('click',()=>{if(Date.now()-clearArm>3000){clearArm=Date.now();$('#clear').textContent='한 번 더 누르면 모두 지움';setTimeout(()=>$('#clear').textContent='기록 지우기',3000);return}
+  takes=[];prog={};store.set('takes',takes);saveProg();shown=null;$('#clear').textContent='기록 지우기';renderResult();renderNav()});
+function yinFile(x,sr){
+  const Wn=512,H=128,maxT=Math.floor(sr/65),minT=Math.floor(sr/320),out=[],d=new Float32Array(maxT+1);
+  let pk=0;for(let i=0;i<x.length;i++)pk=Math.max(pk,Math.abs(x[i]));const g=pk*.06;
+  for(let s=0;s+Wn+maxT<x.length;s+=H){
+    let r=0;for(let i=0;i<Wn;i++)r+=x[s+i]*x[s+i];if(Math.sqrt(r/Wn)<g)continue;
+    for(let t=1;t<=maxT;t++){let sum=0;for(let i=0;i<Wn;i++){const df=x[s+i]-x[s+i+t];sum+=df*df}d[t]=sum}
+    let ru=0,tau=-1;for(let t=1;t<=maxT;t++){ru+=d[t];d[t]=d[t]*t/(ru||1)}
+    for(let t=minT;t<maxT;t++){if(d[t]<.15){while(t+1<maxT&&d[t+1]<d[t])t++;tau=t;break}}
+    if(tau<0)continue;const a=d[tau-1],b=d[tau],c=d[tau+1],den=a+c-2*b;out.push([s/sr,sr/(den?tau+(a-c)/(2*den):tau)]);
+  }
+  for(let i=2;i<out.length-2;i++)out[i][1]=med(out.slice(i-2,i+3).map(o=>o[1]));
+  return out;
+}
+$('#file').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;$('#filemsg').textContent=f.name+' 분석 중…';
+  try{
+    ac=ac||new AC();const buf=await ac.decodeAudioData(await f.arrayBuffer());
+    const sr=11025,oc=new OfflineAudioContext(1,Math.ceil(buf.duration*sr),sr),src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();
+    const low=await oc.startRendering();await new Promise(r=>setTimeout(r,30));
+    addTake({day:0,si:0,name:'파일 · '+f.name.slice(0,30),sc:null},yinFile(low.getChannelData(0),sr),buf.duration,URL.createObjectURL(f),f.name);
+    $('#filemsg').textContent='';renderResult();
+  }catch(err){$('#filemsg').textContent='이 파일은 열 수 없습니다. m4a, mp3, wav 파일을 올려 주세요.'}
+  e.target.value='';
+});
+
+/* ================= keyboard ================= */
+document.addEventListener('keydown',e=>{
+  if(!e.target.closest)return;
+  if(e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const id=document.body.dataset.step,k=e.key;
+  if(id=='home'){if(k==' '||k=='Enter'){if(e.target.closest('.tile,.rq button'))return;e.preventDefault();startToday()}else if(k=='m'||k=='M')mic?micOff():micOn();return}
+  if(k==' '){if(e.target.closest('summary'))return;e.preventDefault();if(id=='read')playToggle();else if(id=='result')go(3);else if(id=='warm'||id=='muscle'||id=='tune'){if(!flow)startFlow()}}
+  else if(k=='Enter'){if(e.target.closest('summary'))return;e.preventDefault();
+    if(id=='warm'||id=='muscle')skipEx();else if(id=='tune'){P().tune=true;saveProg();go(2,flow)}else if(id=='read'){if(!recOn)go(4)}else if(id=='result')finish()}
+  else if(k=='Escape'){if(id=='read'){if(recOn)stopRec(true);tStop()}else flow=false}
+  else if(id=='read'&&(k=='ArrowRight'||k=='ArrowDown')){e.preventDefault();jumpTo((lastSeg<0?0:lastSeg)+1)}
+  else if(id=='read'&&(k=='ArrowLeft'||k=='ArrowUp')){e.preventDefault();jumpTo((lastSeg<0?0:lastSeg)-1)}
+  else if(k=='m'||k=='M')mic?micOff():micOn();
+  else if((k=='t'||k=='T')&&id=='tune')$('#reftone').click();
+  else if(id=='read'&&/^[1-3]$/.test(k)&&plan.sc.list.length>=+k){if(recOn)stopRec(true);si=+k-1;renderRead()}
+});
+
+/* ================= main loop ================= */
+/* audio logic runs on a timer so it keeps going when drawing is throttled */
+function tick(){
+  const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;
+  if(mic){
+    const f=sample(),t=now/1000;liveHz=f;
+    hist.push([t,f]);while(hist.length&&hist[0][0]<t-10)hist.shift();
+    if(recOn&&f)recCurve.push([ac.currentTime-recT0,f]);
+    if(!calib)runs(f,liveR,t);
+    const id=document.body.dataset.step;
+    if(id=='tune'){
+      const c=f?1200*Math.log2(f/TONES[target][1]):0;
+      if(f&&Math.abs(c)<=25)holdS=Math.min(plan.holdSec,holdS+dt);else holdS=Math.max(0,holdS-dt*1.5);
+      if(holdS>=plan.holdSec&&!tuneLock){tuneLock=1;P().tune=true;saveProg();renderNav();setTimeout(()=>{tuneLock=0;holdS=0;if(flow&&step==1)go(2,true)},800)}
+    }
+    if((id=='warm'||id=='muscle')&&!calib)exFrame(f,liveR,dt);
+  }
+  if(document.body.dataset.step=='read'&&tm.run&&el()>=SC().len+2){tm.base=SC().len;tPause();if(recOn)stopRec()}
+}
+setInterval(tick,25);
+function frame(){
+  if(mic){
+    const id=document.body.dataset.step;
+    if(id=='tune'){drawWave();drawHist($('#trail'),10,90,200,true,TONES[target][1])}else drawHist($('#mini'),6,95,185,false,125);
+    showLive(liveHz);
+  }
+  if(document.body.dataset.step=='read')prompterFrame();
+  requestAnimationFrame(frame);
+}
+showLive(0);showHome();loadDir();
+document.addEventListener('click',e=>{const b=e.target.closest('button,a.btn,label.btn');if(b&&e.detail>0)b.blur()});
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
