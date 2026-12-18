@@ -292,6 +292,19 @@ body[data-step=onb] .dock,body[data-step=onb] footer,body[data-step=onb] .steps,
 .pcard{background:var(--soft);border-radius:16px;padding:16px 18px;display:grid;gap:6px}
 .pcard b{font-size:15px}.pcard span{color:var(--mute);font-size:14px}
 @media(max-width:560px){.gsel{grid-template-columns:minmax(0,1fr)}.gsel button{min-height:64px}}
+.rgbar{position:relative;height:38px;border-radius:10px;background:var(--soft);overflow:hidden}
+.rgbar i{position:absolute;top:0;bottom:0;background:light-dark(#c9d8ff,#2c3f6b)}
+.rgbar b{position:absolute;top:4px;bottom:4px;width:4px;margin-left:-2px;border-radius:2px;background:var(--red);display:none}
+.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.cand{background:var(--soft);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.cand b{font-size:20px}.cand span{font-size:13px;color:var(--mute)}
+.cand.on{outline:3px solid var(--red)}.cand.best{background:var(--ink);color:var(--bg)}.cand.best span{color:var(--bg);opacity:.85}
+.rmap{position:relative;height:64px;margin:4px 0 0}
+.rmap .tr{position:absolute;left:0;right:0;top:22px;height:14px;border-radius:7px;background:var(--line)}
+.rmap .bd{position:absolute;top:22px;height:14px;background:light-dark(#c9d8ff,#2c3f6b)}
+.rmap .bs{position:absolute;top:14px;height:30px;width:4px;margin-left:-2px;border-radius:2px;background:var(--red)}
+.rmap .lb{position:absolute;top:46px;font-size:12px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.rmap .lb.t{top:0;color:var(--red);font-weight:700}
 /* mic permission dialog */
 #permdlg{border:0;border-radius:20px;padding:0;max-width:min(440px,92vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0006}
 #permdlg::backdrop{background:#000a}
@@ -353,23 +366,23 @@ footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 
     <section id="s-onb" hidden>
       <div class="ob" data-ob="0">
-        <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="dots"></div>
         <h2>아나운서처럼 말하기, 30일</h2>
         <p>매일 15분. 몸 풀기 → 음 잡기 → 성대 훈련 → 원고 낭독 → 결과 분석 순서로, 목소리로 통과하며 진행합니다.</p>
-        <p>먼저 <b>내 목소리에 맞는 기준음</b>을 정합니다. 남성과 여성은 말하는 높이가 다르기 때문에, 바늘과 목표 음높이를 내 목소리에 맞춥니다. 1분이면 끝납니다.</p>
+        <p>먼저 <b>내 목소리에 맞는 기준음</b>을 정합니다. 남성과 여성은 말하는 높이가 다르기 때문에, 평소 말하는 높이, 음역, 자연음을 재고 그중 가장 흔들림 없는 음을 기준음으로 고릅니다. 3분 정도 걸립니다.</p>
         <div class="obrow"><button class="btn main big" data-obgo="1">시작하기</button></div>
       </div>
       <div class="ob" data-ob="1" hidden>
-        <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
-        <p class="k">1 / 4 · 목소리 유형</p>
+        <div class="dots"></div>
+        <p class="k">1 / 7 · 목소리 유형</p>
         <h2>어떤 목소리인가요?</h2>
         <p data-raw>목표 음높이를 추천하는 데만 씁니다. 남성 아나운서는 보통 110~140Hz, 여성은 190~230Hz 근처에서 말합니다.</p>
         <div class="gsel" id="gsel"><button data-g="m">남성<span>낮은 음역</span></button><button data-g="f">여성<span>높은 음역</span></button><button data-g="n">선택 안 함<span>측정으로 정하기</span></button></div>
         <div class="obrow"><button class="lnk" data-obgo="0">← 이전</button><span class="sp"></span><button class="btn main" id="ob1next" data-obgo="2" disabled>다음</button></div>
       </div>
       <div class="ob" data-ob="2" hidden>
-        <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-        <p class="k">2 / 4 · 마이크</p>
+        <div class="dots"></div>
+        <p class="k">2 / 7 · 마이크</p>
         <h2>마이크를 켜 주세요</h2>
         <p>헤드셋·핀 마이크를 쓴다면 연결한 뒤 아래에서 고르세요. 말해 보면 막대가 움직여야 합니다.</p>
         <label class="devwrap"><span>입력 장치</span><select class="devsel" aria-label="마이크 입력 장치"><option value="">기본 마이크</option></select></label>
@@ -379,25 +392,55 @@ footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
         <div class="obrow"><button class="lnk" data-obgo="1">← 이전</button><span class="sp"></span><button class="btn main" id="ob2next" data-obgo="3" disabled>다음</button></div>
       </div>
       <div class="ob" data-ob="3" hidden>
-        <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
-        <p class="k">3 / 4 · 내 목소리 재기</p>
+        <div class="dots"></div>
+        <p class="k">3 / 7 · 평소 말하는 높이</p>
         <h2>평소처럼 읽어 주세요</h2>
         <p>측정 시작을 누르고, 아래 문장을 평소 말하듯 편하게 읽습니다. 8초 동안 잽니다.</p>
         <div class="sent">안녕하세요. 오늘 하루도 차분하게 시작해 보겠습니다. 지금부터 제 목소리를 천천히 들려 드릴게요.</div>
         <div class="pbar"><i id="obbar"></i></div>
         <div class="pnum" data-raw><b id="obhz">—</b><span id="obtx">측정 전</span></div>
-        <div class="obrow"><button class="lnk" data-obgo="2">← 이전</button><button class="lnk" id="obskip">측정 건너뛰기</button><span class="sp"></span><button class="btn main" id="obmeas">● 측정 시작</button></div>
+        <div class="obrow"><button class="lnk" data-obgo="2">← 이전</button><button class="lnk" id="obskip">측정 모두 건너뛰기</button><span class="sp"></span><button class="btn main" id="obmeas">● 측정 시작</button></div>
       </div>
-      <div class="ob" data-ob="4" hidden data-raw>
-        <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
-        <p class="k">4 / 4 · 보이스 프로필</p>
+      <div class="ob" data-ob="4" hidden>
+        <div class="dots"></div>
+        <p class="k">4 / 7 · 내 음역</p>
+        <h2>낮은 음에서 높은 음까지</h2>
+        <p>측정 시작을 누르고, 입술을 “브르르~” 떨거나 “아~” 소리로 <b>가장 편한 낮은 음에서 높은 음까지 천천히 올라갔다가 다시 내려옵니다.</b> 12초 동안 두 번 반복하세요. 목이 조이는 곳에서 멈추면 됩니다.</p>
+        <div class="rgbar" data-raw><i id="rgfill"></i><b id="rgcur"></b></div>
+        <div class="pbar"><i id="rgbar"></i></div>
+        <div class="pnum" data-raw><b id="rghz">—</b><span id="rgtx">측정 전</span></div>
+        <div class="obrow"><button class="lnk" data-obgo="3">← 이전</button><span class="sp"></span><button class="btn main" id="rgmeas">● 측정 시작</button></div>
+      </div>
+      <div class="ob" data-ob="5" hidden>
+        <div class="dots"></div>
+        <p class="k">5 / 7 · 자연음</p>
+        <h2>“음~흠” 맞장구 세 번</h2>
+        <p>누군가의 말에 동의하듯 입을 다물고 <b>“음~흠”</b>을 힘 빼고 가볍게 세 번 냅니다. 애쓰지 않을 때 나오는 높이가 내 목소리의 자연스러운 자리입니다. 6초 동안 잽니다.</p>
+        <div class="pbar"><i id="umbar"></i></div>
+        <div class="pnum" data-raw><b id="umhz">—</b><span id="umtx">측정 전</span></div>
+        <div class="obrow"><button class="lnk" data-obgo="4">← 이전</button><span class="sp"></span><button class="btn main" id="ummeas">● 측정 시작</button></div>
+      </div>
+      <div class="ob" data-ob="6" hidden>
+        <div class="dots"></div>
+        <p class="k">6 / 7 · 가장 안정된 음 찾기</p>
+        <h2>후보 음에서 “아~” 유지하기</h2>
+        <p>앞의 측정으로 고른 후보 음을 차례로 들려 드립니다. <b>소리가 끝나면 같은 높이로 “아~”를 3초</b> 유지하세요. 흔들림이 가장 적은 음을 기준음으로 고릅니다.</p>
+        <div class="cands" id="cands" data-raw></div>
+        <div class="pbar"><i id="stbar"></i></div>
+        <div class="pnum" data-raw><b id="sthz">—</b><span id="sttx">시작을 누르세요</span></div>
+        <div class="obrow"><button class="lnk" data-obgo="5">← 이전</button><span class="sp"></span><button class="btn main" id="stmeas">● 시작</button></div>
+      </div>
+      <div class="ob" data-ob="7" hidden data-raw>
+        <div class="dots"></div>
+        <p class="k">7 / 7 · 보이스 프로필</p>
         <h2>내 기준음</h2>
         <div class="big2" id="obbase"></div>
         <p id="obnat"></p>
+        <div id="obrng"></div>
         <div class="obrow"><button class="btn" id="obdn">− 반음 낮게</button><button class="btn" id="obup">+ 반음 높게</button><button class="btn" id="obtone" aria-pressed="false">♪ 들어 보기</button></div>
         <div class="pcard" id="obsum"></div>
         <p class="msg">아나운서 톤은 평소 말보다 조금 낮고 안정된 높이입니다. 문장 첫 음을 기준음에 놓고, 문장 끝은 반음 아래로 단단히 닫는 것이 30일 목표입니다. 나중에 진행판에서 다시 설정할 수 있습니다.</p>
-        <div class="obrow"><button class="lnk" data-obgo="3">← 다시 재기</button><span class="sp"></span><button class="btn main big" id="obdone">완료 · 진행판으로</button></div>
+        <div class="obrow"><button class="lnk" data-obgo="3">← 처음부터 다시 재기</button><span class="sp"></span><button class="btn main big" id="obdone">완료 · 진행판으로</button></div>
       </div>
     </section>
 
@@ -764,11 +807,11 @@ const B2=123.47,C3=130.81,D3=146.83,E3=164.81;
 const EX={
  hiss:s=>({nm:'“스~” 길게 내쉬기',how:`코로 조용히 들이쉬고, 윗배 힘 뺀 채 “스~” 바람 소리만 ${s}초 내쉬기`,tip:'아랫배만 10~20% 가볍게. 목소리 말고 바람만',type:'hiss',sec:s}),
  hut:()=>({nm:'허, 헛 × 3회',how:'한숨 끝에서 “허, 헛” 가볍게 끊어 내기 — 짧게 3번',tip:'작게! 목으로 크게 하지 않기. 성대가 살짝 붙는 감각',type:'bursts',n:3}),
- jaw:s=>({nm:'턱 1cm 당기고 “아~”',how:`어깨 툭, 턱 1cm 당긴 채 편한 높이로 “아~” ${s}초 (115~155Hz)`,tip:'손으로 턱 밑 만져 말랑한지 확인',type:'sustain',sec:s,lo:115,hi:155}),
+ jaw:s=>({nm:'턱 1cm 당기고 “아~”',how:`어깨 툭, 턱 1cm 당긴 채 편한 높이로 “아~” ${s}초 (115~155Hz)`,tip:'손으로 턱 밑 만져 말랑한지 확인',type:'sustain',sec:s,lo:CLO,hi:CHI}),
  ladder3:()=>({nm:'허밍 계단 도-레-도',how:'입 다물고 “음~”으로 C3 → D3 → C3, 한 칸씩 1.2초 머물기',tip:'코와 입술이 간질간질하면 공명이 앞으로 온 것',type:'ladder',seq:[C3,D3,C3]}),
  ladder5:()=>({nm:'허밍 계단 도-레-미-레-도',how:'“음~” C3 → D3 → E3 → D3 → C3, 한 칸씩 1.2초',tip:'올라갈 때 턱이 들리지 않게',type:'ladder',seq:[C3,D3,E3,D3,C3]}),
  ladderLow:()=>({nm:'낮은 계단 시-도-레-미',how:'“음~” B2 → C3 → D3 → E3, 한 칸씩 1.2초',tip:'B2에서 가슴 울림을 먼저 확인',type:'ladder',seq:[B2,C3,D3,E3]}),
- vowel:s=>({nm:`긴 모음 “아~” ${s}초`,how:`한 번의 숨으로 “아~”를 ${s}초, 115~155Hz 안에서 흔들림 없이`,tip:'소리를 앞으로 — 입 앞 30cm에 던진다는 느낌',type:'sustain',sec:s,lo:115,hi:155}),
+ vowel:s=>({nm:`긴 모음 “아~” ${s}초`,how:`한 번의 숨으로 “아~”를 ${s}초, 115~155Hz 안에서 흔들림 없이`,tip:'소리를 앞으로 — 입 앞 30cm에 던진다는 느낌',type:'sustain',sec:s,lo:CLO,hi:CHI}),
  endDown:n=>({nm:`끝음 내리기 × ${n}`,how:`“그렇습니다~” 하고 마지막 음을 125Hz까지 내려 닫기, ${n}번`,tip:'끝을 흘리지 말고 단단하게 착지',type:'endlow',n}),
  trill:(n,sm)=>({nm:`립트릴 사이렌 × ${n}`,how:`입술을 “브르르~” 떨면서 아래→위→아래로 미끄러지기 (폭 ${sm}반음 이상)`,tip:'볼에 손가락 대고 하면 쉬워진다',type:'glide',n,semis:sm}),
  tongue:n=>({nm:`혀 떨기 사이렌 × ${n}`,how:'혀끝을 “르르르~” 떨며 낮은 음에서 높은 음으로 올렸다 내리기',tip:'목에 힘이 들어가면 폭을 줄여서',type:'glide',n,semis:5}),
@@ -809,12 +852,14 @@ const nowD=new Date(),today=nowD.getFullYear()+'-'+(nowD.getMonth()+1)+'-'+nowD.
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 /* ---- 보이스 프로필: 모든 판정은 남성 기준(C3=130Hz) 공간에서 하고, 화면에 보일 때만 내 기준음으로 옮긴다 ---- */
-let PROF=store.get('profile',null),K=PROF?PROF.k:0,R=2**(K/12);
+let PROF=store.get('profile',null),K=PROF?PROF.k:0,R=2**(K/12),CLO=115,CHI=155;
+function applyBand(){CLO=PROF&&PROF.clo!=null?C3*2**(PROF.clo/12):115;CHI=PROF&&PROF.chi!=null?C3*2**(PROF.chi/12):155}
+applyBand();
 const baseHz=k=>C3*2**(k/12),noteK=k=>{const n=48+k;return NOTES[n%12]+(Math.floor(n/12)-1)};
 const EXH={123:123.47,130:130.81,131:130.81,147:146.83,165:164.81};
-function tx(t){if(!K||!t)return t;
-  return t.replace(/(\d{2,3})(?:(\s?[~–]\s?)(\d{2,3}))?(\s?Hz)/g,(m,a,sep,b,hz)=>Math.round((EXH[a]||a)*R)+(b?sep+Math.round((EXH[b]||b)*R):'')+hz)
-          .replace(/\b([A-G])(#?)([1-5])\b/g,(m,l,sh,o)=>{const i=NOTES.indexOf(l+sh);if(i<0)return m;const n=(+o+1)*12+i+K;return NOTES[n%12]+(Math.floor(n/12)-1)})}
+function tx(t){if(!t||(!K&&CLO==115&&CHI==155))return t;const hz=a=>{a=+a;if(a==115)return Math.round(CLO*R);if(a==155)return Math.round(CHI*R);return K?Math.round((EXH[a]||a)*R):a};
+  return t.replace(/(\d{2,3})(?:(\s?[~–]\s?)(\d{2,3}))?(\s?Hz)/g,(m,a,sep,b,u)=>hz(a)+(b?sep+hz(b):'')+u)
+          .replace(/\b([A-G])(#?)([1-5])\b/g,(m,l,sh,o)=>{if(!K)return m;const i=NOTES.indexOf(l+sh);if(i<0)return m;const n=(+o+1)*12+i+K;return NOTES[n%12]+(Math.floor(n/12)-1)})}
 const TXM=new WeakMap();
 function txNode(n){const p=n.parentElement;if(!p||p.closest('[data-raw],script,style,textarea'))return;const v=n.nodeValue,rec=TXM.get(n);
   if(rec&&rec.out===v)return;const out=tx(v);TXM.set(n,{src:v,out});if(out!==v)n.nodeValue=out}
@@ -875,13 +920,14 @@ $('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 $('#prev').addEventListener('click',()=>{flow=false;if(step==0)showHome();else go(step-1)});
 $('#next').addEventListener('click',()=>{if(document.body.dataset.step=='home')startToday();else if(step<4)go(step+1,flow);else dayEnd()});
 $('#daybtn').addEventListener('click',()=>{if(document.body.dataset.step=='home'){go(step)}else showHome()});
-let obMeas=null,obG=PROF?PROF.g:'',obK=K,obNat=PROF?PROF.nat:0,obTimer=0;
+let obMeas=null,obG=PROF?PROF.g:'',obK=K,obNat=PROF?PROF.nat:0,obTimer=0,obLo=PROF?PROF.lo||0:0,obHi=PROF?PROF.hi||0:0,obUm=PROF?PROF.um||0:0,obCand=[],obStab=null,obRun=0;
 const GRANGE={m:[-4,3],f:[5,11],n:[-4,11]},GDEF={m:0,f:9,n:0},GNM={m:'남성',f:'여성',n:'유형 선택 안 함'};
 function showOnb(i){
   if(recOn)stopRec(true);tStop();toneOff();document.body.dataset.step='onb';['ex','tune','read','result','plan','home'].forEach(x=>$('#s-'+x).hidden=true);$('#s-onb').hidden=false;
-  $$('[data-ob]').forEach(d=>d.hidden=+d.dataset.ob!=i);
+  obRun++;obMeas=null;clearInterval(obTimer);$$('#rgmeas,#ummeas,#stmeas,#obmeas').forEach(b=>b.disabled=false);
+  $$('[data-ob]').forEach(d=>{d.hidden=+d.dataset.ob!=i;const t=d.querySelector('.dots');if(t)t.innerHTML=Array.from({length:7},(_,j)=>`<i${j<Math.max(1,+d.dataset.ob)?' class="on"':''}></i>`).join('')});
   $$('#gsel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==obG));$('#ob1next').disabled=!obG;$('#ob2next').disabled=!mic;
-  if(i==4)obRender();$('#stage').scrollTop=0;
+  if(i==6)candInit();if(i==7)obRender();$('#stage').scrollTop=0;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-obgo]');if(b){toneOff();showOnb(+b.dataset.obgo)}const o=e.target.closest('[data-onb]');if(o)showOnb(1)});
 $('#gsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;obG=b.dataset.g;if(!obNat)obK=GDEF[obG];$$('#gsel button').forEach(x=>x.setAttribute('aria-pressed',x==b));$('#ob1next').disabled=false});
@@ -892,18 +938,72 @@ $('#obmeas').addEventListener('click',async()=>{
     const L=obMeas.slice(-8);$('#obhz').textContent=L.length?Math.round(med(L))+'Hz':'—';$('#obtx').textContent=obMeas.length?'듣는 중…':'읽기 시작하세요';
     if(p>=1){clearInterval(obTimer);$('#obmeas').disabled=false;const v=obMeas;obMeas=null;
       if(v.length<60){$('#obtx').textContent='목소리가 충분히 잡히지 않았습니다. 조금 더 크게, 끊지 말고 다시 읽어 주세요.';return}
-      obNat=Math.round(med(v));const rg=GRANGE[obG||'n'];obK=Math.max(rg[0],Math.min(rg[1],Math.round(12*Math.log2(obNat/C3))-1));showOnb(4)}},100);
+      obNat=Math.round(med(v));showOnb(4)}},100);
 });
-$('#obskip').addEventListener('click',()=>{obNat=0;obK=GDEF[obG||'n'];showOnb(4)});
+$('#obskip').addEventListener('click',()=>{obNat=0;obLo=obHi=obUm=0;obStab=null;obK=GDEF[obG||'n'];showOnb(7)});
+const st=(a,b)=>12*Math.log2(a/b),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pct=(v,q)=>{const a=[...v].sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(q*a.length))]};
+const kOf=hz=>{const rg=GRANGE[obG||'n'];return clamp(Math.round(st(hz,C3)),rg[0],rg[1])};
+/* 측정 공통: sec초 동안 모으고 진행 막대·현재 값 표시 */
+function collect(sec,bar,hzEl,txEl,onTick){return new Promise(res=>{const run=obRun;obMeas=[];const t0=performance.now();clearInterval(obTimer);
+  obTimer=setInterval(()=>{if(run!=obRun){clearInterval(obTimer);return res(null)}const p=(performance.now()-t0)/(sec*1000);if(bar)$(bar).style.width=Math.min(1,p)*100+'%';
+    const L=obMeas.slice(-6);if(hzEl)$(hzEl).textContent=L.length?Math.round(med(L))+'Hz':'—';if(onTick)onTick(obMeas,L.length?med(L):0);
+    if(p>=1){clearInterval(obTimer);const v=obMeas;obMeas=null;res(v)}},80)})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* 4. 음역 */
+$('#rgmeas').addEventListener('click',async()=>{if(!mic&&!await micOn())return;const b=$('#rgmeas');b.disabled=true;$('#rgtx').textContent='낮은 음부터 천천히 올라가세요';
+  const F=110,T=1100,pos=h=>clamp((Math.log2(h)-Math.log2(F))/(Math.log2(T)-Math.log2(F)),0,1)*100;
+  const v=await collect(12,'#rgbar','#rghz',null,(a,c)=>{if(a.length<5)return;const lo=pct(a,.05),hi=pct(a,.95);$('#rgfill').style.left=pos(lo)+'%';$('#rgfill').style.width=(pos(hi)-pos(lo))+'%';
+    const cu=$('#rgcur');if(c){cu.style.display='block';cu.style.left=pos(c)+'%'}$('#rgtx').textContent=`최저 ${Math.round(lo)}Hz · 최고 ${Math.round(hi)}Hz`});
+  b.disabled=false;if(!v)return;
+  if(v.length<80){$('#rgtx').textContent='소리가 충분히 잡히지 않았습니다. 끊지 말고 이어서 다시 해 주세요.';return}
+  const lo=pct(v,.05),hi=pct(v,.95);
+  if(st(hi,lo)<8){$('#rgtx').textContent=`폭이 ${Math.round(st(hi,lo))}반음으로 좁게 잡혔습니다. 더 낮게 시작해 더 높이 올라가 보세요.`;return}
+  obLo=Math.round(lo);obHi=Math.round(hi);$('#rgtx').textContent=`내 음역 ${obLo}~${obHi}Hz · ${Math.round(st(hi,lo))}반음`;await sleep(900);if(document.body.dataset.step=='onb')showOnb(5)});
+/* 5. 음~흠 */
+$('#ummeas').addEventListener('click',async()=>{if(!mic&&!await micOn())return;const b=$('#ummeas');b.disabled=true;$('#umtx').textContent='음~흠, 음~흠, 음~흠';
+  const v=await collect(6,'#umbar','#umhz');b.disabled=false;if(!v)return;
+  if(v.length<25){$('#umtx').textContent='소리가 충분히 잡히지 않았습니다. 조금 더 길게 “음~흠” 해 주세요.';return}
+  obUm=Math.round(med(v));$('#umtx').textContent=`자연음 ${obUm}Hz`;await sleep(900);if(document.body.dataset.step=='onb')showOnb(6)});
+/* 6. 후보 + 안정성 */
+function candInit(){const ks=[];
+  if(obNat)ks.push(kOf(obNat*2**(-1/12)));
+  if(obUm)ks.push(kOf(obUm));
+  if(obLo&&obHi)ks.push(kOf(obLo*2**(st(obHi,obLo)*.28/12)));
+  if(!ks.length)ks.push(GDEF[obG||'n']);
+  let u=[...new Set(ks)].sort((a,b)=>a-b);const rg=GRANGE[obG||'n'];
+  if(u.length==1)u=[u[0]-1,u[0],u[0]+1].filter(k=>k>=rg[0]&&k<=rg[1]);
+  obCand=u.map(k=>({k,sd:null,off:null,n:0}));obStab=null;candDraw();$('#sttx').textContent=`후보 ${obCand.length}개 · 시작을 누르세요`;$('#sthz').textContent='—';$('#stbar').style.width=0}
+function candDraw(cur){const best=obStab?obStab.k:null;
+  $('#cands').innerHTML=obCand.map((c,i)=>`<div class="cand${i===cur?' on':''}${c.k===best?' best':''}"><b>${noteK(c.k)} · ${Math.round(baseHz(c.k))}Hz</b><span>${c.sd==null?(i===cur?'측정 중':'대기'):c.n<30?'소리가 안 잡힘':`흔들림 ${c.sd.toFixed(2)}반음${Math.abs(c.off)>1.5?' · 음이 달랐음':''}`}</span></div>`).join('')}
+$('#stmeas').addEventListener('click',async()=>{if(!mic&&!await micOn())return;const b=$('#stmeas'),run=obRun;b.disabled=true;
+  for(let i=0;i<obCand.length;i++){const c=obCand[i],hz=baseHz(c.k);c.sd=null;candDraw(i);
+    $('#sttx').textContent=`${i+1}/${obCand.length} · 듣기`;$('#sthz').textContent=Math.round(hz)+'Hz';$('#stbar').style.width=0;
+    toneOnF(hz,1);await sleep(1300);toneOff();if(run!=obRun)return;
+    $('#sttx').textContent=`${i+1}/${obCand.length} · 같은 높이로 “아~”`;await sleep(400);
+    const v=await collect(3,'#stbar','#sthz');if(!v)return;
+    const s2=v.map(x=>st(x,hz)),m=med(s2);c.n=v.length;c.off=m;
+    c.sd=v.length<30?null:Math.sqrt(s2.reduce((a,x)=>a+(x-m)**2,0)/s2.length);if(c.sd==null)c.sd=9;candDraw(i);await sleep(500)}
+  b.disabled=false;const ok=obCand.filter(c=>c.n>=30);
+  if(!ok.length){$('#sttx').textContent='소리가 잡히지 않았습니다. 마이크 가까이에서 다시 해 주세요.';candDraw();return}
+  obStab=ok.reduce((a,c)=>(c.sd+.15*Math.abs(c.off))<(a.sd+.15*Math.abs(a.off))?c:a);obK=obStab.k;candDraw();
+  $('#sttx').textContent=`가장 안정된 음 ${noteK(obK)} · 흔들림 ${obStab.sd.toFixed(2)}반음`;await sleep(1200);if(document.body.dataset.step=='onb')showOnb(7)});
+/* 실측 음역 → 편안한 구간(기준음 대비 반음) */
+function bandOf(k){if(!(obLo&&obHi))return null;const b=baseHz(k);return[clamp(st(obLo,b)/3,-3,-1.5),clamp(st(obHi,b)/5,2,4)]}
 function obRender(){const rg=GRANGE[obG||'n'];
   $('#obbase').innerHTML=Math.round(baseHz(obK))+'Hz<small>'+noteK(obK)+' · 문장 끝 '+Math.round(baseHz(obK)*125/130.81)+'Hz</small>';
-  $('#obnat').textContent=obNat?`평소 말하는 높이 ${obNat}Hz → 아나운서 톤으로 반음 정도 낮춘 ${noteK(obK)}를 추천합니다.`:`측정 없이 ${GNM[obG||'n']} 기본값으로 정했습니다. 직접 재면 더 정확합니다.`;
+  const why=[];if(obNat)why.push(`평소 읽기 ${obNat}Hz`);if(obUm)why.push(`자연음 ${obUm}Hz`);if(obLo&&obHi)why.push(`음역 ${obLo}~${obHi}Hz`);
+  $('#obnat').textContent=obStab?`${why.join(' · ')}를 바탕으로 후보를 골랐고, 그중 “아~”가 가장 흔들림 없던 ${noteK(obStab.k)}(흔들림 ${obStab.sd.toFixed(2)}반음)를 추천합니다.`+(obK!=obStab.k?` 지금은 직접 ${noteK(obK)}로 바꾼 상태입니다.`:'')
+    :why.length?`${why.join(' · ')} 기준으로 정했습니다. 안정성 측정까지 하면 더 정확합니다.`:`측정 없이 ${GNM[obG||'n']} 기본값으로 정했습니다. 직접 재면 더 정확합니다.`;
+  const bd=bandOf(obK),b0=baseHz(obK),cl=bd?b0*2**(bd[0]/12):115*2**(obK/12),ch=bd?b0*2**(bd[1]/12):155*2**(obK/12);
+  if(obLo&&obHi){const F=Math.min(obLo,cl)*.94,T=Math.max(obHi,ch)*1.06,ps=h=>((Math.log2(h)-Math.log2(F))/(Math.log2(T)-Math.log2(F))*100).toFixed(1)+'%';
+    $('#obrng').innerHTML=`<div class="rmap"><div class="tr" style="left:${ps(obLo)};right:calc(100% - ${ps(obHi)})"></div><div class="bd" style="left:${ps(cl)};width:calc(${ps(ch)} - ${ps(cl)})"></div><div class="bs" style="left:${ps(b0)}"></div>
+      <span class="lb t" style="left:${ps(b0)}">기준 ${Math.round(b0)}</span><span class="lb" style="left:${ps(obLo)}">최저 ${obLo}</span><span class="lb" style="left:${ps(obHi)}">최고 ${obHi}</span></div>`}else $('#obrng').innerHTML='';
   $('#obdn').disabled=obK<=rg[0];$('#obup').disabled=obK>=rg[1];
-  const R2=2**(obK/12);$('#obsum').innerHTML=`<b>${GNM[obG||'n']} · 기준 ${noteK(obK)} ${Math.round(baseHz(obK))}Hz</b><span>편안한 구간 ${Math.round(115*R2)}~${Math.round(155*R2)}Hz · 최적 구간 ${Math.round(125*R2)}~${Math.round(135*R2)}Hz · 음 내리기 목표 ${Math.round(125*R2)}Hz</span>`}
+  const R2=2**(obK/12);$('#obsum').innerHTML=`<b>${GNM[obG||'n']} · 기준 ${noteK(obK)} ${Math.round(baseHz(obK))}Hz</b><span>편안한 구간 ${Math.round(cl)}~${Math.round(ch)}Hz${bd?' (내 음역에서 계산)':''} · 최적 구간 ${Math.round(125*R2)}~${Math.round(135*R2)}Hz · 음 내리기 목표 ${Math.round(125*R2)}Hz</span>`}
 $('#obdn').addEventListener('click',()=>{obK--;obRender();if(toneOn){toneOff();toneOnF(baseHz(obK),1)}});
 $('#obup').addEventListener('click',()=>{obK++;obRender();if(toneOn){toneOff();toneOnF(baseHz(obK),1)}});
 $('#obtone').addEventListener('click',()=>{const w=toneOn;toneOff();if(!w){toneOnF(baseHz(obK),1);$('#obtone').setAttribute('aria-pressed','true')}else $('#obtone').setAttribute('aria-pressed','false')});
-$('#obdone').addEventListener('click',()=>{toneOff();PROF={g:obG||'n',k:obK,nat:obNat,date:today};store.set('profile',PROF);K=obK;R=2**(K/12);recent=[];dGauge();retx();showHome('보이스 프로필 저장 · 기준 '+noteK(K)+' '+Math.round(baseHz(K))+'Hz')});
+$('#obdone').addEventListener('click',()=>{toneOff();const bd=bandOf(obK);PROF={g:obG||'n',k:obK,nat:obNat,lo:obLo,hi:obHi,um:obUm,stab:obStab?+obStab.sd.toFixed(2):null,clo:bd?bd[0]:null,chi:bd?bd[1]:null,date:today};store.set('profile',PROF);K=obK;R=2**(K/12);applyBand();plan=dayPlan(day);recent=[];dGauge();retx();showHome('보이스 프로필 저장 · 기준 '+noteK(K)+' '+Math.round(baseHz(K))+'Hz')});
 function dayEnd(){const d=day,n=starsOf(d);if(d<30){day=d+1;store.set('day',day);plan=dayPlan(day);si=0}flow=false;
   showHome(n?`Day ${d} 칸 완료 · ${'★'.repeat(n)+'☆'.repeat(3-n)} · 말이 Day ${frontier()}로 이동했습니다`:'')}
 async function startToday(){ensureDir();const f=frontier();if(day!=f){day=f;store.set('day',day);plan=dayPlan(day);si=0}go(0);await startFlow()}
@@ -964,7 +1064,7 @@ function buildGauge(svg,ticks,labels,zones){
 function setNeedle(svg,u,on){const n=svg.querySelector('.ndl');n.setAttribute('transform',`rotate(${(Math.max(0,Math.min(1,u))-.5)*120} 200 210)`);n.style.opacity=on?1:.25}
 {const t=[];for(let c=-50;c<=50;c+=5)t.push([(c+50)/100,c%25==0]);buildGauge($('#gauge'),t,[[0,'낮음'],[.5,'목표'],[1,'높음']],[[.25,.75,'var(--blue)']])}
 const HLO=100,HHI=170,hu=f=>(f-HLO)/(HHI-HLO);
-function dGauge(){const t=[];for(let f=100;f<=170;f+=5)t.push([hu(f),f==130]);buildGauge($('#dgauge'),t,[[hu(100),Math.round(100*R),22],[hu(130),Math.round(C3*R),26],[hu(170),Math.round(170*R),22]],[[hu(115),hu(155),'light-dark(#c9d8ff,#2c3f6b)'],[hu(125),hu(135),'var(--blue)']])}
+function dGauge(){const t=[];for(let f=100;f<=170;f+=5)t.push([hu(f),f==130]);buildGauge($('#dgauge'),t,[[hu(100),Math.round(100*R),22],[hu(130),Math.round(C3*R),26],[hu(170),Math.round(170*R),22]],[[hu(CLO),hu(CHI),'light-dark(#c9d8ff,#2c3f6b)'],[hu(125),hu(135),'var(--blue)']])}
 dGauge();
 
 /* ================= audio engine ================= */
@@ -1095,9 +1195,9 @@ function showLive(f){
   const hs=plan.holdSec;$('#holdbar').style.width=holdS/hs*100+'%';
   $('#holdtx').textContent=holdS>=hs?'통과! 다음 단계로':`가운데(±25센트)에서 ${hs}초 버티기`;$('#holdsec').textContent=holdS.toFixed(1)+' / '+hs+'초';
   setNeedle($('#dgauge'),hu(f||130),!!f);
-  $('#dread').className='dread '+(f?(f>=115&&f<=155?'in':'off'):'');
+  $('#dread').className='dread '+(f?(f>=CLO&&f<=CHI?'in':'off'):'');
   $('#dhz').textContent=f?Math.round(f)+'Hz':'—';
-  $('#dnote').textContent=!mic?'마이크 꺼짐':f?(f>155?'높다 — 한 음 내려놓기':f<115?'너무 낮다':f<=135?'최적 구간':'편안한 구간')+(recOn?' · 녹음 중':''):'듣는 중'+(recOn?' · 녹음 중':'');
+  $('#dnote').textContent=!mic?'마이크 꺼짐':f?(f>CHI?'높다 — 한 음 내려놓기':f<CLO?'너무 낮다':f<=135?'최적 구간':'편안한 구간')+(recOn?' · 녹음 중':''):'듣는 중'+(recOn?' · 녹음 중':'');
 }
 function fitCv(c){const w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;if(c.width!=Math.round(w*r)||c.height!=Math.round(h*r)){c.width=w*r;c.height=h*r}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return [g,w,h]}
 function drawWave(){const c=$('#wave');if(!c.clientWidth||!mic)return;const [g,w,h]=fitCv(c),b=mic.buf;g.strokeStyle=C.ink;g.lineWidth=1.6;g.beginPath();
@@ -1106,9 +1206,9 @@ function drawWave(){const c=$('#wave');if(!c.clientWidth||!mic)return;const [g,w
   for(let i=0;i<n;i++){const x=i/n*w,y=h/2-(b[s0+i]||0)/pk*h*.42;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
 function drawHist(c,span,y0,y1,labels,tg){
   if(!c.clientWidth)return;const [g,w,h]=fitCv(c),now=performance.now()/1000,Y=v=>h-(v-y0)/(y1-y0)*h,X=t=>w-(now-t)/span*w;
-  g.globalAlpha=.14;g.fillStyle=C.blue;g.fillRect(0,Y(155),w,Y(115)-Y(155));g.globalAlpha=1;
+  g.globalAlpha=.14;g.fillStyle=C.blue;g.fillRect(0,Y(CHI),w,Y(CLO)-Y(CHI));g.globalAlpha=1;
   g.setLineDash([5,4]);g.strokeStyle=C.red;g.beginPath();g.moveTo(0,Y(tg));g.lineTo(w,Y(tg));g.stroke();g.setLineDash([]);
-  if(labels){g.font='12px "Noto Sans KR",sans-serif';g.fillStyle=C.mute;[100,115,130,155,180].forEach(v=>g.fillText(Math.round(v*R),4,Y(v)+4))}
+  if(labels){g.font='12px "Noto Sans KR",sans-serif';g.fillStyle=C.mute;[100,CLO,C3,CHI,180].forEach(v=>g.fillText(Math.round(v*R),4,Y(v)+4))}
   g.strokeStyle=C.ink;g.lineWidth=2.5;g.beginPath();let pen=false;
   hist.forEach(([t,f])=>{if(!f||t<now-span){pen=false;return}const x=X(t),y=Y(Math.max(y0,Math.min(y1,f)));pen?g.lineTo(x,y):g.moveTo(x,y);pen=true});g.stroke()}
 function toneOff(){if(osc){const g=gain,o=osc;g.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>{try{o.stop()}catch(e){}},300)}osc=null;toneOn=false;$('#reftone').setAttribute('aria-pressed','false')}
@@ -1258,7 +1358,7 @@ function jumpTo(i){const pr=$('#pr'),n=SC().segs.length;i=Math.max(0,Math.min(n-
 function statsOf(cv,sc,spd){
   if(cv.length<10)return null;
   const hz=cv.map(c=>c[1]),md=med(hz);
-  const inR=cv.filter(c=>c[1]>=115&&c[1]<=155).length/cv.length,best=cv.filter(c=>c[1]>=125&&c[1]<=135).length/cv.length;
+  const inR=cv.filter(c=>c[1]>=CLO&&c[1]<=CHI).length/cv.length,best=cv.filter(c=>c[1]>=125&&c[1]<=135).length/cv.length;
   const rs=[];let r=[];cv.forEach((c,i)=>{const n=cv[i+1];r.push(c);if(!n||n[0]-c[0]>.3){rs.push(r);r=[]}});
   const ends=rs.filter(x=>x.length>3&&x[x.length-1][0]-x[0][0]>.4).map(x=>{const e=x[x.length-1][0];return med(x.filter(y=>y[0]>=e-.2).map(y=>y[1]))});
   const em=ends.length?med(ends):0;
@@ -1417,9 +1517,9 @@ function renderTakes(){
 }
 function drawCurve(cv,dur){
   const c=$('#cv');if(!c.clientWidth)return;const [g,w,h]=fitCv(c),L=40,B=22,y0=90,y1=200,Y=v=>(h-B)-(v-y0)/(y1-y0)*(h-B-8),X=t=>L+t/dur*(w-L-8);
-  g.globalAlpha=.12;g.fillStyle=C.blue;g.fillRect(L,Y(155),w-L-8,Y(115)-Y(155));g.globalAlpha=.24;g.fillRect(L,Y(135),w-L-8,Y(125)-Y(135));g.globalAlpha=1;
+  g.globalAlpha=.12;g.fillStyle=C.blue;g.fillRect(L,Y(CHI),w-L-8,Y(CLO)-Y(CHI));g.globalAlpha=.24;g.fillRect(L,Y(135),w-L-8,Y(125)-Y(135));g.globalAlpha=1;
   g.font='12px "Noto Sans KR",sans-serif';g.fillStyle=C.mute;g.textBaseline='middle';
-  [100,115,130,155,180].forEach(v=>{g.fillText(Math.round(v*R),6,Y(v));g.strokeStyle=C.line;g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-8,Y(v));g.stroke()});
+  [100,CLO,C3,CHI,180].forEach(v=>{g.fillText(Math.round(v*R),6,Y(v));g.strokeStyle=C.line;g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-8,Y(v));g.stroke()});
   g.setLineDash([5,4]);g.strokeStyle=C.red;g.beginPath();g.moveTo(L,Y(125));g.lineTo(w-8,Y(125));g.stroke();g.setLineDash([]);
   const s2=dur>60?15:5;for(let t=0;t<=dur;t+=s2)g.fillText(fmt(t),X(t)-10,h-9);
   g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();let pv=-1;
