@@ -1656,9 +1656,13 @@ async function playToggle(){
   try{mr=new MediaRecorder(mic.stream)}catch(e){msg('녹음을 시작하지 못했습니다.',1);return}
   mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   const sd=SC(),d0=day,s0=si,sp0=speed;
-  mr.onstop=()=>{
+  mr.onstop=async()=>{
     if(mr._discard)return;
     const type=mr.mimeType||'audio/webm',blob=new Blob(chunks,{type}),ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+    /* 채점은 녹음 파일로: 실시간 곡선보다 소음·옥타브 오류에 강하고 서버 재채점과 같은 경로 */
+    try{msg('녹음 분석 중…');const buf=await ac.decodeAudioData(await blob.arrayBuffer()),sr=11025,
+      oc=new OfflineAudioContext(1,Math.ceil(buf.duration*sr),sr),src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();
+      const fc=yinFile((await oc.startRendering()).getChannelData(0),sr);if(fc.length>=recCurve.length*.3)recCurve=fc;msg('')}catch(e){msg('')}
     const fname=`Day${d0}-${s0+1}-${today}-${new Date().toTimeString().slice(0,5).replace(':','')}.${ext}`;
     const dur=ac.currentTime-recT0;addTake({day:d0,si:s0,spd:sp0,name:'Day '+d0+' · '+sd.title+(sp0!=1?' · '+sp0+'×':''),sc:sd},recCurve,dur,URL.createObjectURL(blob),fname);
     const k=shown?.k,st=k?.st,tm2=new Date().toTimeString().slice(0,5).replace(':',''),ymd=today.split('-').map((x,i)=>i?x.padStart(2,'0'):x).join('-');
