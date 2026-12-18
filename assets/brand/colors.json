@@ -1,0 +1,26 @@
+{
+  "light": {
+    "red": "#D6283B",
+    "navy": "#2457C5",
+    "ink": "#15171C",
+    "mute": "#5D6270",
+    "line": "#E3E4E8",
+    "soft": "#F3F4F6",
+    "bg": "#FFFFFF",
+    "highlight": "#FFE94D"
+  },
+  "dark": {
+    "red": "#FF6B78",
+    "navy": "#7EA6FF",
+    "ink": "#ECEEF2",
+    "mute": "#9AA0AD",
+    "line": "#2C2F37",
+    "soft": "#1F2228",
+    "bg": "#121317",
+    "highlight": "#6B5D00"
+  },
+  "icon": {
+    "deep": "#13224D",
+    "deep2": "#0C1633"
+  }
+}

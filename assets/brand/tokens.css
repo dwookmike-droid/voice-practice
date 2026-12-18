@@ -1,0 +1,13 @@
+:root{
+  color-scheme: light dark;
+  --red: light-dark(#D6283B, #FF6B78);
+  --navy: light-dark(#2457C5, #7EA6FF);
+  --ink: light-dark(#15171C, #ECEEF2);
+  --mute: light-dark(#5D6270, #9AA0AD);
+  --line: light-dark(#E3E4E8, #2C2F37);
+  --soft: light-dark(#F3F4F6, #1F2228);
+  --bg: light-dark(#FFFFFF, #121317);
+  --highlight: light-dark(#FFE94D, #6B5D00);
+  --icon-deep: #13224D;
+  --font: 'Noto Sans KR', system-ui, sans-serif;
+}
