@@ -1,3 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-<mask id="n" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M12 16.5L14.3 7" stroke="#000" stroke-width="5" stroke-linecap="round"/><circle cx="12" cy="16.5" r="4" fill="#000"/></mask><path mask="url(#n)" d="M4.01 13.59A8.5 8.5 0 0 1 19.99 13.59" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 16.5L14.3 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="16.5" r="2.4" fill="#fff"/>
-</svg>
