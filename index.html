@@ -407,6 +407,15 @@ body[data-step=home] #tabbar{display:grid;grid-template-columns:repeat(4,minmax(
 .trends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:560px){.trends{grid-template-columns:minmax(0,1fr)}}
 .trc{padding:14px 16px}
+.cmp h2{margin:2px 0 4px;font-size:20px}.cmp .sub{margin:0 0 10px;color:var(--mute);font-size:14px}
+.cmp canvas{width:100%;height:150px;display:block;margin:6px 0 4px}
+.cmp .cmplg{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-bottom:8px}.cmp .cmplg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.cmp table{width:100%;border-collapse:collapse;font-size:14px}.cmp th{font-weight:500;color:var(--mute);text-align:right;padding:6px 4px;font-size:12px}.cmp th:first-child{text-align:left}
+.cmp td{padding:7px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.cmp td:first-child{text-align:left}
+.cmp td.up{color:var(--blue);font-weight:700}.cmp td.dn{color:var(--red);font-weight:700}
+.cmp .aud{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cmp .aud div{font-size:12px;color:var(--mute)}.cmp audio{width:100%;height:36px;margin-top:4px}
+.cmp .verdict{margin:10px 0 0;font-size:14px;line-height:1.55}
+@media(max-width:520px){.cmp .aud{grid-template-columns:1fr}}
 .trh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}
 .trh span{color:var(--mute);font-size:13px}.trh em{font-style:normal;font-weight:900;font-size:18px;color:var(--ink)}
 .trc canvas{height:110px;margin-top:6px}
@@ -591,6 +600,7 @@ body[data-step=home] #tabbar{display:grid;grid-template-columns:repeat(4,minmax(
       </div>
       <div class="tp" id="t-log" data-tab="log" hidden>
         <div class="tphead"><h1>기록</h1><div class="seg2" role="group" aria-label="기간" id="lper"><button data-p="7">1주</button><button data-p="0">전체</button></div></div>
+        <div class="card cmp" id="cmp"></div>
         <div class="card"><p class="lab">아나운서 지표 · 최근 녹음 3개 기준</p><div class="mt" id="hmet"></div></div>
         <div class="trends" id="trends"></div>
         <div class="card"><p class="lab">녹음 목록 · 누르면 자세히</p><div class="takes" id="takes"></div>
@@ -1301,8 +1311,45 @@ function rankSheet(){const xp=xpOf(),ri=rankOf(xp);buzz(6);
     <ul class="dlist"><li>몸 풀기 +10 · 음 잡기 +10 · 성대 훈련 +15</li><li>원고 녹음 +20, 같은 날 다시 읽기 +5 (두 번까지)</li><li>별 하나마다 +10 (끝까지 읽기 · 70점 · 주차 기준)</li><li>복습 퀘스트 성공 +25</li></ul>`)}
 
 /* ---------- 기록 탭 ---------- */
+function renderCmp(){
+  const el=$('#cmp');if(!el)return;
+  const now=takes.find(k=>k.day&&k.st&&base&&k.id!=base.id);
+  if(!base||!now){el.innerHTML=`<p class="lab">Day 1 대비 지금</p><p class="sub" style="margin:0">${base?'다음 수업에서 원고를 한 번 더 읽으면, 첫 녹음과 나란히 비교해 보여 줍니다.':'첫 원고 낭독을 녹음하면 그 녹음이 비교 기준이 됩니다.'}</p>`;return}
+  const a=base.st,b=now.st,dist=(v,t)=>v?Math.abs(v-t):99;
+  /* [이름, 키, 단위, 좋아지는 방향: 목표값(가까울수록) 또는 'hi'] */
+  const rows=[['점수','score','점','hi'],['중심 음높이','md','Hz',130],['첫 음','start','Hz',130],['구절 끝음','em','Hz',125],['편안한 구간 안','inR','%','hi'],['억양 폭','spread','반음',null]];
+  let better=0,worse=0;
+  const tr=rows.map(([nm,key,u,t])=>{const x=a[key],y=b[key];let c='',d='';
+    if(x!=null&&y!=null&&t!=null){const g=t=='hi'?y-x:dist(x,t)-dist(y,t),th=t=='hi'?(u=='점'?3:5):2;
+      if(g>=th){c='up';better++;d='좋아짐'}else if(g<=-th){c='dn';worse++;d='나빠짐'}else d='비슷'}
+    else if(t==null)d=y>x?'넓어짐':y<x?'좁아짐':'같음';
+    return `<tr><td>${nm}</td><td>${x??'—'}${u}</td><td>${y??'—'}${u}</td><td class="${c}">${d}</td></tr>`}).join('');
+  const days=Math.max(0,Math.round((new Date(now.date)-new Date(base.date))/864e5));
+  const vd=better&&!worse?`${better}개 지표가 좋아졌습니다. 녹음 두 개를 이어 들어 보면 차이가 귀로도 들립니다.`
+    :better>worse?`${better}개 좋아지고 ${worse}개는 나빠졌습니다. 빨간 줄이 다음 연습 거리입니다.`
+    :worse?`아직 첫 녹음보다 나빠진 지표가 있습니다(${worse}개). 컨디션 탓일 수 있으니 오늘 수업의 음 잡기를 한 번 더 하고 읽어 보세요.`
+    :'아직 큰 차이는 없습니다. 보통 1주차 관문(Day 7) 무렵부터 숫자가 움직입니다.';
+  el.innerHTML=`<p class="lab">Day 1 대비 지금</p><h2>Day ${base.day} → Day ${now.day}</h2><p class="sub">${esc(base.date)} 첫 녹음과 ${esc(now.date)} 최근 녹음${days?` · ${days}일 사이`:''}</p>
+    <div class="cmplg"><span><i style="background:var(--mute)"></i>첫 녹음</span><span><i style="background:var(--red)"></i>최근 녹음</span><span><i style="background:var(--blue);opacity:.35;height:8px"></i>편안한 구간</span></div>
+    <canvas id="cmpcv" aria-label="첫 녹음과 최근 녹음의 음높이 곡선"></canvas>
+    <table><tr><th></th><th>첫 녹음</th><th>최근</th><th></th></tr>${tr}</table>
+    <p class="verdict">${vd}</p>
+    <div class="aud"><div>첫 녹음<audio id="cmpa" controls preload="none"></audio></div><div>최근 녹음<audio id="cmpb" controls preload="none"></audio></div></div>`;
+  const draw=()=>drawCmp($('#cmpcv'),base,now);requestAnimationFrame(draw);setTimeout(draw,300);
+  Promise.all([audURL('base'),store.get('lastAud',0)==now.id?audURL('last'):Promise.resolve(audioOf[now.id]?.url||null)]).then(([u,v])=>{
+    const A=$('#cmpa'),B=$('#cmpb');if(!A)return;
+    if(u)A.src=u;else A.replaceWith(Object.assign(document.createElement('p'),{className:'msg',textContent:'소리 파일이 없습니다'}));
+    if(v)B.src=v;else B.replaceWith(Object.assign(document.createElement('p'),{className:'msg',textContent:'소리 파일이 없습니다'}))});
+}
+function drawCmp(c,ka,kb){
+  if(!c||!c.clientWidth)return;const fs=[...(ka.cv||[]),...(kb.cv||[])].map(x=>x[1]),y0=Math.min(CLO,...fs)-8,y1=Math.max(CHI,...fs)+8;const [g,w,h]=fitCv(c),L=40,B=6,Y=v=>(h-B)-(Math.max(y0,Math.min(y1,v))-y0)/(y1-y0)*(h-B-6);
+  g.globalAlpha=.14;g.fillStyle=C.blue;g.fillRect(L,Y(CHI),w-L,Y(CLO)-Y(CHI));g.globalAlpha=1;
+  g.font='11px "Noto Sans KR",sans-serif';g.fillStyle=C.mute;g.textBaseline='middle';[CLO,CHI].forEach(v=>g.fillText(Math.round(v*R)+'',2,Y(v)));
+  [[ka,C.mute,1.6],[kb,C.red,2.2]].forEach(([k,col,lw])=>{const cv=k.cv||[];if(!cv.length)return;const t0=cv[0][0],d=Math.max(.5,cv[cv.length-1][0]-t0);
+    g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pt=-1;cv.forEach(([t,f])=>{const x=L+(t-t0)/d*(w-L-4),y=Y(f);if(pt>=0&&t-pt<.3)g.lineTo(x,y);else g.moveTo(x,y);pt=t});g.stroke()});
+}
 function renderLog(){
-  renderTakes();$$('#lper button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p==lper));
+  renderCmp();renderTakes();$$('#lper button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p==lper));
   const now=Date.now(),L=takes.filter(k=>k.day&&k.st&&(!lper||now-k.id<lper*864e5)).slice().reverse();
   const M=[['md','중심 음높이','Hz',130,R],['em','구절 끝음','Hz',125,R],['inR','편안한 구간 안','%',85,1],['score','점수','점',85,1]];
   $('#trends').innerHTML=M.map((m,i)=>{const v=L.map(k=>k.st[m[0]]).filter(x=>x),last=v[v.length-1];
@@ -1668,7 +1715,7 @@ async function playToggle(){
     const k=shown?.k,st=k?.st,tm2=new Date().toTimeString().slice(0,5).replace(':',''),ymd=today.split('-').map((x,i)=>i?x.padStart(2,'0'):x).join('-');
     const job={id:k?.id,blob,folder:safeNm('Day '+String(d0).padStart(2,'0')+' · '+sd.title),file:safeNm(ymd+' '+tm2+(SCL(d0)>1?' · 트랙'+(s0+1):'')+(st?' · '+st.score+'점':'')+(sp0!=1?' · '+sp0+'x':''))+'.'+ext,
       json:st?{day:d0,track:s0+1,title:sd.title,date:ymd,time:tm2,speed:sp0,stats:st,feedback:feedback(st,sd),curve:k.cv}:null};
-    saveRec(job);
+    saveRec(job);keepAudio(shown?.k,blob);
     go(4);
   };
   tStop();mr.start();recT0=ac.currentTime;recOn=true;tRun();
@@ -1812,6 +1859,15 @@ function fsUI(){const r=$('#fsrow');if(!r)return;
     :`<span>녹음 저장 폴더 <b>미연결</b> — 발성훈련 폴더를 한 번 골라 두면 녹음/Day별로 자동 저장</span><button class="btn" data-fs="pick">폴더 연결</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)return;b.dataset.fs=='perm'?ensureDir():pickDir()});
 function thin(cv){const o=[];let last=-1;cv.forEach(c=>{if(c[0]-last>=.08){o.push([Math.round(c[0]*100)/100,Math.round(c[1]*10)/10]);last=c[0]}});return o}
+/* ---------- Day 1 대비 지금: 기준 녹음과 최근 녹음의 소리를 기기에 보관 ---------- */
+let base=store.get('base',null);
+if(!base){const o=takes.filter(k=>k.day&&k.st).pop();if(o){base=o;store.set('base',o)}} /* 이 기능 전에 쌓인 기록: 가장 오래된 수업 녹음을 기준으로 */
+function adb(mode,fn){return new Promise((res,rej)=>{const q=indexedDB.open('vt2-aud',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');
+  q.onsuccess=()=>{const t=q.result.transaction('a',mode),r=fn(t.objectStore('a'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)};q.onerror=()=>rej(q.error)})}
+async function keepAudio(k,blob){if(!k?.day||!k.st)return;
+  try{if(!base){base=k;store.set('base',base);await adb('readwrite',o=>o.put(blob,'base'))}
+    else await adb('readwrite',o=>o.put(blob,'last'));store.set('lastAud',k.id)}catch(e){}}
+async function audURL(key){try{const b=await adb('readonly',o=>o.get(key));return b?URL.createObjectURL(b):null}catch(e){return null}}
 function addTake(m,cv,dur,url,fname){
   if(cv.length>10){const m0=med(cv.map(c=>c[1]));cv=cv.filter(c=>Math.abs(12*Math.log2(c[1]/m0))<=8)}
   const s=statsOf(cv,m.sc,m.spd);
@@ -1875,7 +1931,7 @@ $('#fin').addEventListener('click',finish);
 function finish(){if(si<plan.sc.list.length-1){si++;go(3)}else dayEnd()}
 let clearArm=0;
 $('#clear').addEventListener('click',()=>{if(Date.now()-clearArm>3000){clearArm=Date.now();$('#clear').textContent='한 번 더 누르면 모두 지움';setTimeout(()=>$('#clear').textContent='기록 지우기',3000);return}
-  takes=[];prog={};store.set('takes',takes);saveProg();shown=null;$('#clear').textContent='기록 지우기';renderResult();renderNav();if(document.body.dataset.step=='home')showHome('기록을 모두 지웠습니다','log')});
+  takes=[];prog={};base=null;store.set('base',null);store.set('lastAud',null);adb('readwrite',o=>o.clear()).catch(()=>{});store.set('takes',takes);saveProg();shown=null;$('#clear').textContent='기록 지우기';renderResult();renderNav();if(document.body.dataset.step=='home')showHome('기록을 모두 지웠습니다','log')});
 function yinFile(x,sr){
   const Wn=512,H=128,maxT=Math.floor(sr/65),minT=Math.floor(sr/420),out=[],d=new Float32Array(maxT+1);
   let pk=0;for(let i=0;i<x.length;i++)pk=Math.max(pk,Math.abs(x[i]));const g=pk*.06;
